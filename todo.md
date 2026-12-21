@@ -127,7 +127,8 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [ ] Empty, loading and "no results" states.
 - [ ] Typography from the mockup (a neutral grotesk), lowercase UI.
 - [ ] Keyboard: ↑/↓ in the list, Enter opens, Esc goes back, `/` focuses search.
-- [ ] Favicon, meta tags, and an OG image per place (cover photo plus title, generated at build time).
+- [x] Favicon (yellow dot).
+- [ ] Meta tags and an OG image per place (cover photo plus title, generated at build time).
 - [ ] Accessibility: focus states, list semantics, alt text on photos (default to place and date).
 - [ ] Pick the final name.
 

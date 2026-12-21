@@ -112,6 +112,7 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 		highlighted = slug;
 		drawActiveDots();
 		const feature = bySlug.get(slug ?? '');
+		label.removeClassName('you');
 		if (feature) {
 			label
 				.setLngLat(feature.geometry.coordinates)
@@ -212,6 +213,15 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 					const element = document.createElement('div');
 					element.className = 'you-are-here';
 					new mapboxgl.Marker({ element }).setLngLat(here).addTo(map);
+					element.addEventListener('mouseenter', () => {
+						// A place under the dot keeps its own name.
+						if (isMobile() || hovered) return;
+						label.setLngLat(here).setText('you are here').addTo(map);
+						label.addClassName('you');
+					});
+					element.addEventListener('mouseleave', () => {
+						if (!hovered) label.remove();
+					});
 
 					const isFiltered = visible.features.length < data.features.length;
 					if (touched || selected || isFiltered) return;

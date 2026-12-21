@@ -27,6 +27,7 @@
 	--ink: #111;
 	--accent: #ffee00;
 	--pin: #6b6b6b;
+	--you: #4db8ff;
 	--paper: #fff;
 	--stripe: #f3f3f3;
 	--line: #dcdcdc;
@@ -112,11 +113,8 @@ body {
 .you-are-here {
 	width: 16px;
 	height: 16px;
-	border: 3px solid var(--paper);
 	border-radius: 50%;
-	background: var(--ink);
-	box-shadow: var(--shadow);
-	pointer-events: none;
+	background: var(--you);
 }
 
 /* Name shown when hovering a dot */
@@ -133,6 +131,10 @@ body {
 	color: var(--ink);
 	font: 14px/1.2 var(--font);
 	pointer-events: none;
+}
+
+.map-label.you .mapboxgl-popup-content {
+	background: var(--you);
 }
 
 .map-label .mapboxgl-popup-tip {
