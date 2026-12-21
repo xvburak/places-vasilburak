@@ -7,6 +7,8 @@ import Icon from '../components/Icon.astro';
 import PlaceList from '../components/PlaceList.astro';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
+import { AUTHOR, HOME_TITLE, INTRO, TAGLINE } from '../lib/site';
+import { structuredData } from '../lib/structured-data';
 
 interface Props {
 	title?: string;
@@ -20,7 +22,7 @@ interface Props {
 
 const {
 	title,
-	description = "places i've been and would go back to.",
+	description = `${TAGLINE} ${INTRO}`,
 	cover,
 	noindex,
 	selected,
@@ -37,7 +39,9 @@ for (const name of ['PUBLIC_MAPBOX_TOKEN', 'PUBLIC_MAPBOX_STYLE']) {
 
 const places = await getPlaces();
 // Inlined so the map draws without an extra request. `<` is escaped so a title can't close the script tag.
-const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
+const toJSON = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+const mapData = toJSON(toGeoJSON(places));
+const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.slug === selected)));
 ---
 
 <!doctype html>
@@ -48,18 +52,20 @@ const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title ? `${title} – places` : 'places'}</title>
+		<title>{title ? `${title} – places` : HOME_TITLE}</title>
 		<meta name="description" content={description} />
+		<meta name="author" content={AUTHOR.name} />
 		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="places" />
-		<meta property="og:title" content={title ?? 'places'} />
+		<meta property="og:title" content={title ?? HOME_TITLE} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={url} />
 		<meta property="og:image" content={new URL(preview, Astro.site)} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta name="twitter:card" content="summary_large_image" />
+		{!noindex && <script is:inline type="application/ld+json" set:html={seoData} />}
 		<script is:inline data-view={selected ? 'detail' : 'map'}>
 			// Set before first paint. Without JS it stays unset, and phones show the panel full screen.
 			document.documentElement.dataset.view = document.currentScript.dataset.view;
@@ -74,7 +80,12 @@ const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 		</div>
 		<div id="scrim" class="mobile-only"></div>
 		<main id="panel">
-			<header>places i've been and would go back to.</header>
+			<header>
+				<details>
+					<summary>{TAGLINE}<Icon name="plus" /></summary>
+					<p>{INTRO} made by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a>.</p>
+				</details>
+			</header>
 			<PlaceList places={places} hidden={selected !== undefined} />
 			<article id="detail" class="view" hidden={selected === undefined}><slot /></article>
 		</main>

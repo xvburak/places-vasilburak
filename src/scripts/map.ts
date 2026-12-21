@@ -33,6 +33,7 @@ export function createMap({ data, onSelect, onBackground, onError }: MapOptions)
 	let selected: string | null = null;
 	let highlighted: string | null = null;
 	let visible = data;
+	let visitor: mapboxgl.LngLat | null = null;
 	let loaded = false;
 
 	const map = new mapboxgl.Map({
@@ -160,6 +161,7 @@ export function createMap({ data, onSelect, onBackground, onError }: MapOptions)
 		loaded = true;
 		addLayers(map, visible);
 		drawActiveDots();
+		drawVisitor();
 		flyToSelected();
 
 		map.on('click', ({ point }) => {
@@ -197,9 +199,21 @@ export function createMap({ data, onSelect, onBackground, onError }: MapOptions)
 
 		map.on('mousemove', 'dots', (e) => hover(e.features?.[0]?.properties?.slug ?? null));
 		map.on('mouseleave', 'dots', () => hover(null));
-	});
 
-	let visitor: mapboxgl.Marker | null = null;
+		map.on('mousemove', 'visitor', ({ point }) => {
+			// Places are drawn over this dot, and keep their own name.
+			if (isMobile() || hovered) return;
+			if (map.queryRenderedFeatures(point, { layers: ['clusters'] }).length > 0) {
+				label.remove();
+				return;
+			}
+			label.setLngLat(visitor!).setText('you are here').addTo(map);
+			label.addClassName('you');
+		});
+		map.on('mouseleave', 'visitor', () => {
+			if (!hovered) label.remove();
+		});
+	});
 
 	/** Looks up the visitor's location and marks it with a dot. */
 	async function findVisitor() {
@@ -211,25 +225,16 @@ export function createMap({ data, onSelect, onBackground, onError }: MapOptions)
 			});
 		});
 		const here = new mapboxgl.LngLat(coords.longitude, coords.latitude);
-		visitor ??= createVisitorMarker();
-		visitor.setLngLat(here).addTo(map);
+		visitor = here;
+		drawVisitor();
 		return here;
 	}
 
-	function createVisitorMarker() {
-		const element = document.createElement('div');
-		element.className = 'you-are-here';
-		const marker = new mapboxgl.Marker({ element });
-		element.addEventListener('mouseenter', () => {
-			// A place under the dot keeps its own name.
-			if (isMobile() || hovered) return;
-			label.setLngLat(marker.getLngLat()).setText('you are here').addTo(map);
-			label.addClassName('you');
-		});
-		element.addEventListener('mouseleave', () => {
-			if (!hovered) label.remove();
-		});
-		return marker;
+	function drawVisitor() {
+		if (!loaded || !visitor) return;
+		map
+			.getSource<GeoJSONSource>('visitor')!
+			.setData({ type: 'Feature', geometry: { type: 'Point', coordinates: visitor.toArray() }, properties: {} });
 	}
 
 	return {
@@ -301,6 +306,15 @@ function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 	});
 	// Selected and highlighted places get their own unclustered source, so they stay visible when zoomed out.
 	map.addSource('selected', { type: 'geojson', data: EMPTY });
+	map.addSource('visitor', { type: 'geojson', data: EMPTY });
+
+	// First, so that every place is drawn over it.
+	map.addLayer({
+		id: 'visitor',
+		type: 'circle',
+		source: 'visitor',
+		paint: { 'circle-color': color('--you'), 'circle-radius': PIN_RADIUS },
+	});
 
 	map.addLayer({
 		id: 'dots',

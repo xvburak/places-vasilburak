@@ -38,7 +38,7 @@ a {
 	white-space: nowrap;
 }
 
-:is(a, button):focus-visible {
+:is(a, button, summary):focus-visible {
 	outline: 2px solid var(--ink);
 	outline-offset: -2px;
 }
@@ -104,8 +104,31 @@ body {
 
 #panel > header {
 	flex: none;
-	padding: 12px 16px;
 	background: var(--accent);
+}
+
+/* The bar opens to say more about the site. */
+#panel summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 16px;
+	list-style: none;
+	cursor: pointer;
+}
+
+#panel summary::-webkit-details-marker {
+	display: none;
+}
+
+#panel [open] > summary .icon {
+	transform: rotate(45deg);
+}
+
+#panel summary + p {
+	margin: 0;
+	padding: 2px 16px 16px;
 }
 
 .view {
@@ -121,15 +144,6 @@ body {
 	margin: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-}
-
-/* The visitor's own location */
-
-.you-are-here {
-	width: 16px;
-	height: 16px;
-	border-radius: 50%;
-	background: var(--you);
 }
 
 /* Shown in the part of the map the panel doesn't cover */
@@ -537,7 +551,7 @@ body {
 		visibility: hidden;
 	}
 
-	#panel > header {
+	#panel summary {
 		padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
 	}
 

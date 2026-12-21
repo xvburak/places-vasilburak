@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://places.vasilburak.com/sitemap.xml
