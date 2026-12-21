@@ -89,7 +89,9 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [x] Inside the app, intercept clicks and switch views client-side with the History API (no full reload, map stays alive). Back/forward must work. Fetch detail HTML from the static page, or embed the detail data; choose one.
 - [x] Photos: use Astro `<Image>`/`getImage` for responsive webp (about 400w for thumbs, 1600w for full). Add a simple lightbox without a heavy library.
 - [x] **Search:** client-side, ignoring diacritics (`str.normalize('NFD').replace(/\p{Diacritic}/gu, '')`). Match title and category, and filter both the list and the map.
-- [ ] Optional: category chips; sort by A–Z, most visits or last visit.
+- [x] Category filter (one at a time).
+- [x] Centre on the visitor's location if they allow it and a place is within 30 km; otherwise show all places.
+- [ ] Optional: sort by A–Z, most visits or last visit.
 
 ## Phase 5 — Deploy
 - [ ] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
@@ -121,7 +123,7 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [ ] Optional: a "share sheet" variant that takes photos from the Photos app and uses their EXIF location (read before stripping).
 
 ## Phase 8 — Polish
-- [ ] Mobile: the panel becomes a draggable bottom sheet with three snap points (peek, half, full).
+- [x] Mobile: full-screen map with filter tags at the top (like praha.camp) and one button for the list and search. Tapping a pin shows a card, which opens the full place. (Replaces the draggable bottom sheet.)
 - [ ] Empty, loading and "no results" states.
 - [ ] Typography from the mockup (a neutral grotesk), lowercase UI.
 - [ ] Keyboard: ↑/↓ in the list, Enter opens, Esc goes back, `/` focuses search.

@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+import { CATEGORIES } from '../lib/categories';
 import type { Place } from '../lib/places';
 
 interface Props {
@@ -7,10 +9,37 @@ interface Props {
 }
 
 const { places, hidden } = Astro.props;
+
+const used = new Set(places.map((place) => place.data.category));
+const categories = CATEGORIES.filter((category) => used.has(category));
 ---
 
 <section id="list" class="view" aria-label="all places" hidden={hidden}>
-	<input id="search" type="search" placeholder="search…" aria-label="search places" autocomplete="off" />
+	<input id="search" type="search" placeholder="search…" aria-label="search places" autocomplete="off" enterkeyhint="search" />
+	{/* Part of the panel on desktop; a sheet over the map on phones. */}
+	<div id="filter">
+		<fieldset id="categories">
+			<legend>filter by category</legend>
+			{
+				['', ...categories].map((category) => (
+					<label>
+						<input
+							type="radio"
+							name="category"
+							value={category}
+							checked={category === ''}
+							autocomplete="off"
+						/>
+						<span>{category || 'all'}</span>
+					</label>
+				))
+			}
+		</fieldset>
+		<div class="actions mobile-only">
+			<button type="button" id="confirm-filter">confirm<Icon name="right" /></button>
+			<button type="button" id="cancel-filter">cancel</button>
+		</div>
+	</div>
 	<ul class="scroll" id="rows">
 		{
 			places.map((place) => (
@@ -24,4 +53,5 @@ const { places, hidden } = Astro.props;
 		}
 	</ul>
 	<p id="no-results" hidden>nothing found.</p>
+	<button type="button" id="confirm" class="mobile-only">show on map</button>
 </section>

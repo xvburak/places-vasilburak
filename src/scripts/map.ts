@@ -1,17 +1,28 @@
-import mapboxgl, { type GeoJSONSource } from 'mapbox-gl';
+import mapboxgl, { type GeoJSONSource, type LngLatLike } from 'mapbox-gl';
 import type { PlaceFeatureCollection } from '../lib/geojson';
+import { isMobile } from './mobile';
 
 const PLACE_ZOOM = 14.5;
 const PIN_RADIUS = 8;
+/** Only centre on the visitor if a place is within this many metres of them. */
+const NEARBY = 30_000;
+/** How far from a pin a finger may land and still hit it. */
+const TOUCH_SLOP = 14;
+/** Space the place card or the buttons take up at the bottom on phones. */
+const MOBILE_BOTTOM = 104;
+/** Space the filter tags take up at the top on phones. */
+const MOBILE_TOP = 56;
 
 const EMPTY: PlaceFeatureCollection = { type: 'FeatureCollection', features: [] };
 
 interface MapOptions {
 	data: PlaceFeatureCollection;
 	onSelect: (slug: string) => void;
+	/** A click on the map that hit neither a pin nor a cluster. */
+	onBackground: () => void;
 }
 
-export function createMap({ data, onSelect }: MapOptions) {
+export function createMap({ data, onSelect, onBackground }: MapOptions) {
 	const container = document.getElementById('map')!;
 	const panel = document.getElementById('panel')!;
 	const bySlug = new Map(data.features.map((f) => [f.properties.slug, f]));
@@ -47,9 +58,10 @@ export function createMap({ data, onSelect }: MapOptions) {
 	updatePadding();
 	map.on('resize', updatePadding);
 
-	if (data.features.length > 0) {
+	function fitTo(points: LngLatLike[], duration: number) {
+		if (points.length === 0) return;
 		const bounds = new mapboxgl.LngLatBounds();
-		for (const f of data.features) bounds.extend(f.geometry.coordinates);
+		for (const point of points) bounds.extend(point);
 		const { top, right, bottom, left } = visiblePadding(container, panel);
 		const margin = 48;
 		map.fitBounds(bounds, {
@@ -62,9 +74,19 @@ export function createMap({ data, onSelect }: MapOptions) {
 			},
 			retainPadding: false,
 			maxZoom: PLACE_ZOOM,
-			duration: 0,
+			duration,
 		});
 	}
+	fitTo(
+		data.features.map((f) => f.geometry.coordinates),
+		0,
+	);
+
+	// Set once the visitor pans or zooms, so a late location doesn't pull the map away.
+	let touched = false;
+	map.on('movestart', (e) => {
+		if (e.originalEvent) touched = true;
+	});
 
 	function drawActiveDots() {
 		if (!loaded) return;
@@ -78,6 +100,8 @@ export function createMap({ data, onSelect }: MapOptions) {
 
 	/** Pointing at a dot marks it active and shows its name. */
 	function hover(slug: string | null) {
+		// A tap also counts as hovering; on phones the place card shows the name instead.
+		if (isMobile()) slug = null;
 		if (slug === hovered) return;
 		hovered = slug;
 		highlighted = slug;
@@ -91,6 +115,18 @@ export function createMap({ data, onSelect }: MapOptions) {
 		} else {
 			label.remove();
 		}
+	}
+
+	/** Moves the map only if the selected pin is off screen or under the card. */
+	function revealSelected() {
+		const feature = bySlug.get(selected ?? '');
+		if (!feature) return;
+		const { x, y } = map.project(feature.geometry.coordinates);
+		const { clientWidth: width, clientHeight: height } = container;
+		const edge = 24;
+		const isClear =
+			x > edge && x < width - edge && y > MOBILE_TOP + edge && y < height - MOBILE_BOTTOM - edge;
+		if (!isClear) map.easeTo({ center: feature.geometry.coordinates });
 	}
 
 	function flyToSelected() {
@@ -108,21 +144,32 @@ export function createMap({ data, onSelect }: MapOptions) {
 		drawActiveDots();
 		flyToSelected();
 
-		map.on('click', 'clusters', (e) => {
-			const cluster = e.features?.[0];
-			if (cluster?.geometry.type !== 'Point') return;
-			const center = cluster.geometry.coordinates as [number, number];
+		map.on('click', ({ point }) => {
+			const slop = isMobile() ? TOUCH_SLOP : 0;
+			const hits = map
+				.queryRenderedFeatures(
+					[
+						[point.x - slop, point.y - slop],
+						[point.x + slop, point.y + slop],
+					],
+					{ layers: ['clusters', 'dots'] },
+				)
+				.flatMap(({ geometry, properties }) => {
+					if (geometry.type !== 'Point') return [];
+					const center = geometry.coordinates as [number, number];
+					return [{ center, properties, distance: map.project(center).dist(point) }];
+				})
+				.sort((a, b) => a.distance - b.distance);
+
+			const hit = hits[0];
+			if (!hit) return onBackground();
+			if (hit.properties?.slug) return onSelect(hit.properties.slug);
 			map.getSource<GeoJSONSource>('places')!.getClusterExpansionZoom(
-				cluster.properties!.cluster_id,
+				hit.properties?.cluster_id,
 				(error, zoom) => {
-					if (!error && zoom != null) map.easeTo({ center, zoom });
+					if (!error && zoom != null) map.easeTo({ center: hit.center, zoom });
 				},
 			);
-		});
-
-		map.on('click', 'dots', (e) => {
-			const slug = e.features?.[0]?.properties?.slug;
-			if (slug) onSelect(slug);
 		});
 
 		for (const layer of ['clusters', 'dots']) {
@@ -135,12 +182,49 @@ export function createMap({ data, onSelect }: MapOptions) {
 	});
 
 	return {
-		/** Marks a place active and flies to it. Null clears the selection and leaves the camera alone. */
-		select(slug: string | null) {
+		/**
+		 * Marks a place active. `fly` zooms in on it, `reveal` only moves the map if the pin is
+		 * hidden, and `stay` leaves the camera alone. Null clears the selection.
+		 */
+		select(slug: string | null, camera: 'fly' | 'reveal' | 'stay' = 'fly') {
 			selected = slug;
 			hover(null);
 			drawActiveDots();
-			if (loaded) flyToSelected();
+			// Before the map has loaded, the load handler flies to the selection.
+			if (!loaded || camera === 'stay') return;
+			if (camera === 'fly') flyToSelected();
+			else revealSelected();
+		},
+		/**
+		 * Asks for the visitor's location, marks it and centres on it, with the nearest place in view. If they decline or are far
+		 * from every place, the map keeps showing all places.
+		 */
+		locate() {
+			navigator.geolocation?.getCurrentPosition(
+				({ coords }) => {
+					const here = new mapboxgl.LngLat(coords.longitude, coords.latitude);
+					const element = document.createElement('div');
+					element.className = 'you-are-here';
+					new mapboxgl.Marker({ element }).setLngLat(here).addTo(map);
+
+					const isFiltered = visible.features.length < data.features.length;
+					if (touched || selected || isFiltered) return;
+
+					const [nearest] = data.features
+						.map((f) => mapboxgl.LngLat.convert(f.geometry.coordinates))
+						.sort((a, b) => here.distanceTo(a) - here.distanceTo(b));
+					if (!nearest || here.distanceTo(nearest) > NEARBY) return;
+
+					// Mirroring the nearest place keeps the visitor in the centre and that place in view.
+					const mirrored = new mapboxgl.LngLat(
+						2 * here.lng - nearest.lng,
+						2 * here.lat - nearest.lat,
+					);
+					fitTo([nearest, mirrored], 800);
+				},
+				() => {},
+				{ maximumAge: 5 * 60_000, timeout: 10_000 },
+			);
 		},
 		/** Marks a place active without moving the map. */
 		highlight(slug: string | null) {
@@ -239,13 +323,8 @@ function clusterBadge() {
 }
 
 function visiblePadding(container: HTMLElement, panel: HTMLElement) {
-	const map = container.getBoundingClientRect();
-	const box = panel.getBoundingClientRect();
-	const isSheet = box.width > map.width / 2;
-	return {
-		top: 0,
-		right: 0,
-		bottom: isSheet ? map.bottom - box.top : 0,
-		left: isSheet ? 0 : box.right - map.left,
-	};
+	const none = { top: 0, right: 0, bottom: 0, left: 0 };
+	if (isMobile()) return { ...none, top: MOBILE_TOP, bottom: MOBILE_BOTTOM };
+	const left = panel.getBoundingClientRect().right - container.getBoundingClientRect().left;
+	return { ...none, left };
 }

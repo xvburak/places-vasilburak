@@ -2,6 +2,7 @@
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
 import fontUrl from '../assets/fonts/ABCAreal-Regular.woff2?url';
+import Icon from '../components/Icon.astro';
 import PlaceList from '../components/PlaceList.astro';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
@@ -33,19 +34,37 @@ const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title ? `${title} – places` : 'places'}</title>
+		<script is:inline data-view={selected ? 'detail' : 'map'}>
+			// Set before first paint. Without JS it stays unset, and phones show the panel full screen.
+			document.documentElement.dataset.view = document.currentScript.dataset.view;
+		</script>
 	</head>
 	<body>
 		<div id="map" data-selected={selected}></div>
+		<div id="scrim" class="mobile-only"></div>
 		<main id="panel">
 			<header>places i've been and would go back to.</header>
 			<PlaceList places={places} hidden={selected !== undefined} />
 			<article id="detail" class="view" hidden={selected === undefined}><slot /></article>
 		</main>
+		<div id="tags" class="mobile-only">
+			<button type="button" id="open-filter"><Icon name="filter" />filter</button>
+			<span id="count" aria-live="polite"></span>
+			<button type="button" id="clear-filter" hidden><span></span><Icon name="close" /></button>
+		</div>
+		<nav id="bar" class="mobile-only" aria-label="places">
+			<button type="button" id="open-list"><Icon name="search" />list & search</button>
+		</nav>
+		<a id="card" class="mobile-only" href="/">
+			<span class="title"></span>
+			<span class="meta"></span>
+			<Icon name="right" />
+		</a>
 		<dialog id="lightbox" aria-label="photo">
 			<img alt="" />
-			<button type="button" data-step="-1" aria-label="previous photo">←</button>
-			<button type="button" data-step="1" aria-label="next photo">→</button>
-			<button type="button" data-close aria-label="close">×</button>
+			<button type="button" data-step="-1" aria-label="previous photo"><Icon name="left" /></button>
+			<button type="button" data-step="1" aria-label="next photo"><Icon name="right" /></button>
+			<button type="button" data-close aria-label="close"><Icon name="close" /></button>
 		</dialog>
 		<script is:inline type="application/json" id="places-data" set:html={mapData} />
 		<script>
