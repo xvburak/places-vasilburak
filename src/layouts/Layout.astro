@@ -1,0 +1,45 @@
+---
+import 'mapbox-gl/dist/mapbox-gl.css';
+import '../styles/global.css';
+import { toGeoJSON } from '../lib/geojson';
+import { getPlaces } from '../lib/places';
+
+interface Props {
+	title?: string;
+	/** Slug of the place that is open, if any. The map flies to it on load. */
+	selected?: string;
+}
+
+const { title, selected } = Astro.props;
+
+for (const name of ['PUBLIC_MAPBOX_TOKEN', 'PUBLIC_MAPBOX_STYLE']) {
+	if (!import.meta.env[name]) throw new Error(`${name} is not set. See .env.example.`);
+}
+
+// Inlined so the map draws without an extra request. `<` is escaped so a title can't close the script tag.
+const mapData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title ? `${title} – places` : 'places'}</title>
+	</head>
+	<body>
+		<div id="map" data-selected={selected}></div>
+		<main id="panel">
+			<header>places i've been and would go back to.</header>
+			<div class="panel-body"><slot /></div>
+		</main>
+		<script is:inline type="application/json" id="places-data" set:html={mapData} />
+		<script>
+			import { createMap } from '../scripts/map';
+			createMap();
+		</script>
+	</body>
+</html>

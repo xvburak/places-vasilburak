@@ -1,26 +1,12 @@
 ---
-import { toGeoJSON } from '../lib/geojson';
+import Layout from '../layouts/Layout.astro';
 import { getPlaces } from '../lib/places';
 
 const places = await getPlaces();
-// Inlined so the map draws without an extra request. `<` is escaped so a title can't close the script tag.
-const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>places</title>
-	</head>
-	<body>
-		<h1>places</h1>
-		<ul>
-			{places.map((place) => <li>{place.data.title} {place.count}×</li>)}
-		</ul>
-		<script is:inline type="application/json" id="places-data" set:html={mapData} />
-	</body>
-</html>
+<Layout>
+	<ul>
+		{places.map((place) => <li><a href={`/${place.slug}`}>{place.data.title}</a> {place.count}×</li>)}
+	</ul>
+</Layout>

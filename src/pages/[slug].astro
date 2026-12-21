@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import { getPlaces } from '../lib/places';
+
+export const getStaticPaths = (async () =>
+	(await getPlaces()).map((place) => ({
+		params: { slug: place.slug },
+		props: { place },
+	}))) satisfies GetStaticPaths;
+
+const { place } = Astro.props;
+---
+
+<Layout title={place.data.title} selected={place.slug}>
+	<a href="/">← all places</a>
+	<h1>{place.data.title}</h1>
+</Layout>

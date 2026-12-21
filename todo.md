@@ -74,11 +74,11 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [x] Also inline the same data as JSON in the page, so the map draws without an extra request (the way praha.camp does it). Choose one approach and keep it.
 
 ## Phase 3 — Map
-- [ ] Create a layout with a full-screen map and a floating panel (left on desktop, bottom sheet on mobile).
-- [ ] Initialise Mapbox GL JS in a client script (`<script>` in Astro, bundled).
-- [ ] Add a GeoJSON source with `cluster: true` and layers for green cluster bubbles with count labels, green dots, and a red dot for the selected place (driven by feature-state or a filter).
-- [ ] Clicking a cluster zooms in. Clicking a dot selects the place.
-- [ ] Fit to all places on first load. When a place is preselected via its URL, fly to it instead.
+- [x] Create a layout with a full-screen map and a floating panel (left on desktop, bottom sheet on mobile).
+- [x] Initialise Mapbox GL JS in a client script (`<script>` in Astro, bundled).
+- [x] Add a GeoJSON source with `cluster: true` and layers for green cluster bubbles with count labels, green dots, and a red dot for the selected place (driven by feature-state or a filter).
+- [x] Clicking a cluster zooms in. Clicking a dot selects the place.
+- [x] Fit to all places on first load. When a place is preselected via its URL, fly to it instead.
 
 ## Phase 4 — Panel and routing
 - [ ] **List view:** header, search, rows of `title … N×` with stripes and the salmon active row.
@@ -91,7 +91,7 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [ ] Optional: category chips; sort by A–Z, most visits or last visit.
 
 ## Phase 5 — Deploy
-- [ ] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env var `PUBLIC_MAPBOX_TOKEN`.
+- [ ] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
 - [ ] Set up DNS: a CNAME for `places.vasilburak.com` pointing to the Pages project, then add it as a custom domain in Pages.
 - [ ] Restrict the Mapbox prod token to `places.vasilburak.com` and `*.pages.dev`.
 - [ ] Confirm a commit → build → live loop takes about a minute.

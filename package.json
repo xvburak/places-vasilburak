@@ -12,10 +12,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "mapbox-gl": "^3.37.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/geojson": "^7946.0.16",
     "typescript": "^6.0.3"
   }
 }
