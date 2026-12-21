@@ -1,7 +1,6 @@
 ---
 title: mokropec
-location: '{"type":"Point","coordinates":[14.32594,49.93972]}'
+location: '{"type":"Point","coordinates":[15.05244,50.72025]}'
 category: café
-address: "Dr. Janského 607, Černošice"
-note: ""
+address: Dr. Janského 607, Černošice
 ---
