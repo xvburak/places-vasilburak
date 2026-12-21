@@ -8,7 +8,6 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/fetch-fonts.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

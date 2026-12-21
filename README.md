@@ -21,7 +21,6 @@ npm run dev
 | --- | --- |
 | `PUBLIC_MAPBOX_TOKEN` | Mapbox **public** token (`pk.…`). It ends up in the browser, so restrict the live one to your domain. |
 | `PUBLIC_MAPBOX_STYLE` | Style URL (`mapbox://styles/…`) |
-| `FONTS_REPO`, `FONTS_TOKEN` | Optional, see [Font](#font) |
 
 `npm run build` writes the site to `dist/`. Any static host works; this one is on Cloudflare Pages and rebuilds on every push to `main`.
 
@@ -57,9 +56,3 @@ photos:
 ```
 
 Photos added by hand keep their original metadata in this repo, so remove the GPS data first.
-
-## Font
-
-The site uses ABC Areal by [Dinamo](https://abcdinamo.com), which is free to use, but its licence doesn't allow putting it in public repositories, so it is not included. Without it, the site falls back to Helvetica or Arial. To use it, [download it](https://abcdinamo.com/free/areal) and put `ABCAreal-Regular.woff2`, `ABCAreal-RegularItalic.woff2` and `ABCAreal-Bold.woff2` in `public/fonts/`, which git ignores.
-
-For builds on a server, put the files in the root of a private GitHub repo and set `FONTS_REPO` (`owner/name`) and `FONTS_TOKEN` (a token that can only read that repo).

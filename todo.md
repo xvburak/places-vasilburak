@@ -106,9 +106,8 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [ ] Test on the phone: add a place, add a visit with 3 photos from the camera roll, and confirm it appears on the live site.
 
 ## Going public
-- [x] Take the ABC Areal files out of the repo; `scripts/fetch-fonts.mjs` downloads them during the build.
-- [ ] Put the font files in a private repo and set `FONTS_REPO` and `FONTS_TOKEN` in Cloudflare.
-- [ ] Remove the font files from the git history, then make the repo public.
+- [x] Use Helvetica/Arial. ABC Areal's licence doesn't allow it in public repositories.
+- [ ] Remove the old font files and the email address from the git history, then make the repo public.
 
 ## Phase 7 — Quick add at /add
 Replaces the iOS Shortcut: a page on the site can be tested, sorts places by distance and works on any phone.

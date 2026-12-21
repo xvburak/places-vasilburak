@@ -1,5 +1,4 @@
 ---
-import { existsSync } from 'node:fs';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
@@ -19,8 +18,6 @@ for (const name of ['PUBLIC_MAPBOX_TOKEN', 'PUBLIC_MAPBOX_STYLE']) {
 	if (!import.meta.env[name]) throw new Error(`${name} is not set. See .env.example.`);
 }
 
-const hasFont = existsSync('public/fonts/ABCAreal-Regular.woff2');
-
 const places = await getPlaces();
 // Inlined so the map draws without an extra request. `<` is escaped so a title can't close the script tag.
 const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
@@ -32,7 +29,6 @@ const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
-		{hasFont && <link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin />}
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title ? `${title} – places` : 'places'}</title>

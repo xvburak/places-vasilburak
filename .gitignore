@@ -22,10 +22,3 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
-
-# licensed font, see scripts/fetch-fonts.mjs
-public/fonts/
-*.woff
-*.woff2
-*.otf
-*.ttf
