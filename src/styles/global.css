@@ -133,7 +133,7 @@ body {
 
 /* One empty line above the author. */
 #panel details p:last-child {
-	padding: 1.25em 16px 16px;
+	padding: 12px 16px;
 }
 
 .view {
