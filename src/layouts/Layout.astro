@@ -83,7 +83,8 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 			<header>
 				<details>
 					<summary>{TAGLINE}<Icon name="plus" /></summary>
-					<p>{INTRO} made by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a>.</p>
+					<p>{INTRO}</p>
+					<p>by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a>.</p>
 				</details>
 			</header>
 			<PlaceList places={places} hidden={selected !== undefined} />

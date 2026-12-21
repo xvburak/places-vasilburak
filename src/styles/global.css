@@ -126,9 +126,14 @@ body {
 	transform: rotate(45deg);
 }
 
-#panel summary + p {
+#panel details p {
 	margin: 0;
-	padding: 2px 16px 16px;
+	padding: 2px 16px 0;
+}
+
+/* One empty line above the author. */
+#panel details p:last-child {
+	padding: 1.25em 16px 16px;
 }
 
 .view {
