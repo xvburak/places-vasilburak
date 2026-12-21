@@ -77,10 +77,15 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 			duration,
 		});
 	}
-	fitTo(
-		data.features.map((f) => f.geometry.coordinates),
-		0,
-	);
+	// A link to a place starts right there; otherwise show everything.
+	const linked = bySlug.get(container.dataset.selected ?? '');
+	if (linked) map.jumpTo({ center: linked.geometry.coordinates, zoom: PLACE_ZOOM });
+	else {
+		fitTo(
+			data.features.map((f) => f.geometry.coordinates),
+			0,
+		);
+	}
 
 	// Set once the visitor pans or zooms, so a late location doesn't pull the map away.
 	let touched = false;
@@ -138,7 +143,8 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 		});
 	}
 
-	map.on('load', () => {
+	// Not `load`, which waits for every map tile and would hold back the pins.
+	map.once('style.load', () => {
 		loaded = true;
 		addLayers(map, visible);
 		drawActiveDots();

@@ -231,7 +231,7 @@ function fillCard(slug: string) {
 		.properties;
 	card.href = `/${slug}`;
 	card.querySelector('.title')!.textContent = title;
-	card.querySelector('.meta')!.textContent = `${category} • ${count}×`;
+	card.querySelector('.meta')!.textContent = count > 0 ? `${category} • ${count}×` : category;
 }
 
 /** Goes to the map: back if that's where we came from, so history doesn't pile up. */
