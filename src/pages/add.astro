@@ -1,0 +1,316 @@
+---
+// Quick form for adding a visit from a phone. Saves straight to GitHub, like the editor at /admin.
+import 'mapbox-gl/dist/mapbox-gl.css';
+import '../styles/global.css';
+import { CATEGORIES } from '../lib/categories';
+import { toGeoJSON } from '../lib/geojson';
+import { getPlaces } from '../lib/places';
+
+const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<title>add a visit – places</title>
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/add-icon.png" />
+		<link rel="manifest" href="/add.webmanifest" />
+	</head>
+	<body>
+		<header>add a visit</header>
+		<main>
+			<form id="sign-in" hidden>
+				<label for="token">github token</label>
+				<input id="token" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false" />
+				<p>a fine-grained token for this repo only, with contents: read and write. it stays in this browser.</p>
+				<button class="primary">continue</button>
+				<p id="sign-in-status" role="status"></p>
+			</form>
+
+			<form id="add" hidden>
+				<fieldset id="fields">
+					<fieldset>
+						<legend>place <small id="location-status" role="status"></small></legend>
+						<input id="find" type="search" placeholder="search all places…" aria-label="search all places" autocomplete="off" />
+						<div id="options"></div>
+					</fieldset>
+
+					<fieldset id="new-place" hidden disabled>
+						<label for="title">name</label>
+						<input id="title" required autocomplete="off" />
+						<fieldset>
+							<legend>category</legend>
+							<div id="chips">
+								{CATEGORIES.map((category) => (
+									<label><input type="radio" name="category" value={category} required /><span>{category}</span></label>
+								))}
+							</div>
+						</fieldset>
+						<p>move the map so the pin is on the place</p>
+						<div id="pick-wrap"><div id="pick"></div><i></i></div>
+					</fieldset>
+
+					<div>
+						<label for="date">date</label>
+						<input id="date" type="date" required />
+					</div>
+
+					<div>
+						<label class="button" for="photos">add photos</label>
+						<input id="photos" type="file" accept="image/*" multiple />
+						<div id="thumbs"></div>
+					</div>
+
+					<div>
+						<label for="note">note</label>
+						<textarea id="note" rows="4"></textarea>
+					</div>
+
+					<button class="primary">save</button>
+				</fieldset>
+				<p id="status" role="status"></p>
+				<button type="button" id="forget">forget the token</button>
+			</form>
+
+			<section id="done" hidden>
+				<p role="status">saved. it will be on the site in a minute or two.</p>
+				<button type="button" id="again" class="primary">add another</button>
+				<a href="/">open the place</a>
+			</section>
+		</main>
+
+		<script is:inline type="application/json" id="places-data" set:html={placesData} />
+		<script>
+			import '../scripts/add';
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	header {
+		padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+		background: var(--accent);
+	}
+
+	main {
+		max-width: 480px;
+		margin: 0 auto;
+		padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+	}
+
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	#sign-in,
+	#fields,
+	#new-place,
+	#done {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
+
+	#sign-in,
+	#new-place {
+		gap: 10px;
+	}
+
+	#fields:disabled {
+		opacity: 0.5;
+	}
+
+	label,
+	legend {
+		display: block;
+		padding: 0;
+	}
+
+	legend,
+	label[for]:not(.button) {
+		margin-bottom: 8px;
+	}
+
+	small,
+	p {
+		margin: 0;
+		color: var(--grey);
+		font-size: 14px;
+	}
+
+	/* 16px stops phones from zooming in on focus. */
+	input:not([type='radio'], [type='file']),
+	textarea {
+		display: block;
+		width: 100%;
+		min-height: 48px;
+		margin: 0;
+		padding: 12px;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--stripe);
+		color: inherit;
+		font: inherit;
+		appearance: none;
+	}
+
+	textarea {
+		resize: vertical;
+	}
+
+	#options {
+		margin-top: 8px;
+	}
+
+	#options label {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 48px;
+		padding: 0 12px;
+		border-radius: var(--radius);
+		cursor: pointer;
+	}
+
+	#options span {
+		flex: 1;
+	}
+
+	#options label:has(:checked),
+	#chips :checked + span {
+		background: var(--accent);
+	}
+
+	#options label:has(:checked) small {
+		color: inherit;
+	}
+
+	#options input,
+	#chips input,
+	#photos {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	#chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	#chips span {
+		display: block;
+		padding: 12px 14px;
+		border-radius: var(--radius);
+		background: var(--stripe);
+		cursor: pointer;
+	}
+
+	:is(#options label, #chips label, div):has(> :focus-visible:is([type='radio'], [type='file'])),
+	:is(button, input, textarea, a):focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+		border-radius: var(--radius);
+	}
+
+	#pick-wrap {
+		position: relative;
+		height: 260px;
+		overflow: hidden;
+		border-radius: var(--radius);
+		background: var(--stripe);
+	}
+
+	#pick {
+		position: absolute;
+		inset: 0;
+	}
+
+	#pick-wrap i {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 16px;
+		height: 16px;
+		margin: -8px;
+		border-radius: 50%;
+		background: var(--ink);
+		pointer-events: none;
+	}
+
+	/* Not the map's own buttons. */
+	button:not([class^='mapboxgl']),
+	.button {
+		min-height: 52px;
+		padding: 16px;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--stripe);
+		color: inherit;
+		font: inherit;
+		text-align: center;
+		cursor: pointer;
+	}
+
+	button.primary[class] {
+		width: 100%;
+		background: var(--accent);
+	}
+
+	button#forget {
+		min-height: 44px;
+		margin-top: 20px;
+		padding: 0;
+		background: none;
+		color: var(--grey);
+		font-size: 14px;
+		text-decoration: underline;
+	}
+
+	#status:not(:empty) {
+		margin-top: 12px;
+		color: inherit;
+	}
+
+	#thumbs:not(:empty) {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	#thumbs button[type] {
+		position: relative;
+		min-height: 0;
+		aspect-ratio: 1;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	#thumbs img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	#thumbs button::after {
+		content: '×';
+		position: absolute;
+		top: 4px;
+		right: 4px;
+		width: 24px;
+		background: var(--ink);
+		border-radius: var(--radius);
+		color: var(--paper);
+		line-height: 24px;
+	}
+</style>

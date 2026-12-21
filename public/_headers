@@ -8,6 +8,10 @@
 /fonts/*
   Cache-Control: public, max-age=2592000
 
+/add
+  X-Robots-Tag: noindex
+  X-Frame-Options: DENY
+
 /admin/*
   X-Robots-Tag: noindex
   X-Frame-Options: DENY

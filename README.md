@@ -29,6 +29,8 @@ npm run dev
 
 Open `/admin` on the live site and sign in with a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to this repo, with **Contents: read and write**. Saving makes a commit, which rebuilds the site. Photos are shrunk, and their GPS data removed, before they are uploaded.
 
+On a phone, `/add` is quicker. It lists the nearest places, takes a note and photos, and saves them as one commit. Paste the same kind of token once; it is kept in that browser. Add the page to the home screen to open it like an app.
+
 Or add the files by hand:
 
 ```
@@ -58,6 +60,6 @@ Photos added by hand keep their original metadata in this repo, so remove the GP
 
 ## Font
 
-The site uses ABC Areal by [Dinamo](https://abcdinamo.com), which is licensed and not included. Without it, the site falls back to Helvetica or Arial. To use your own licensed copy, put `ABCAreal-Regular.woff2`, `ABCAreal-RegularItalic.woff2` and `ABCAreal-Bold.woff2` in `public/fonts/`, which git ignores.
+The site uses ABC Areal by [Dinamo](https://abcdinamo.com), which is free to use, but its licence doesn't allow putting it in public repositories, so it is not included. Without it, the site falls back to Helvetica or Arial. To use it, [download it](https://abcdinamo.com/free/areal) and put `ABCAreal-Regular.woff2`, `ABCAreal-RegularItalic.woff2` and `ABCAreal-Bold.woff2` in `public/fonts/`, which git ignores.
 
 For builds on a server, put the files in the root of a private GitHub repo and set `FONTS_REPO` (`owner/name`) and `FONTS_TOKEN` (a token that can only read that repo).

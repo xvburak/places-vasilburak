@@ -1,11 +1,12 @@
 // Configuration of the editor at /admin (Sveltia CMS). Must match src/content.config.ts.
 import { CATEGORIES } from '../../lib/categories';
+import { BRANCH, REPO } from '../../lib/repo';
 
 const config = {
 	backend: {
 		name: 'github',
-		repo: 'xvburak/places-vasilburak',
-		branch: 'main',
+		repo: REPO,
+		branch: BRANCH,
 		// Signing in with GitHub itself would need a separate login server.
 		auth_methods: ['token'],
 	},

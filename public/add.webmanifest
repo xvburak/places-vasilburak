@@ -1,0 +1,10 @@
+{
+	"name": "add a visit",
+	"short_name": "add visit",
+	"start_url": "/add",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#ffffff",
+	"theme_color": "#ffee00",
+	"icons": [{ "src": "/add-icon.png", "sizes": "512x512", "type": "image/png" }]
+}

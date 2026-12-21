@@ -6,7 +6,7 @@
 ## Context for the agent
 
 - **Stack:** Astro (static output) + Mapbox GL JS + Sveltia CMS at `/admin` + Cloudflare Pages. Content is markdown and images in this GitHub repo. Every commit triggers a rebuild and deploy. There is no backend and no database.
-- **Quick add from phone:** an iOS Shortcut commits a new visit (and a new place if needed) straight to GitHub through its REST API.
+- **Quick add from phone:** the page at `/add` commits a new visit (and a new place if needed) straight to GitHub through its REST API.
 - **Frontend:** vanilla TS inside Astro. Add no UI framework unless it clearly helps.
 - **Design reference:** `design/mockup.png`. A floating white panel sits on the left over a muted, light map.
   - **Colours differ from the mockup on purpose:** black, greys and white with one yellow accent for the header and whatever is active. The palette is at the top of `src/styles/global.css`, and the map pins read it too.
@@ -18,7 +18,7 @@
 
 ### Content model
 
-Places and visits are separate flat collections. This keeps both the CMS and the iOS Shortcut simple: adding a visit only ever **creates** a file and never edits an existing one.
+Places and visits are separate flat collections. This keeps both the CMS and `/add` simple: adding a visit only ever **creates** a file and never edits an existing one.
 
 ```
 src/content/
@@ -90,7 +90,6 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [x] **Search:** client-side, ignoring diacritics (`str.normalize('NFD').replace(/\p{Diacritic}/gu, '')`). Match title and category, and filter both the list and the map.
 - [x] Category filter (one at a time).
 - [x] Centre on the visitor's location if they allow it and a place is within 30 km; otherwise show all places.
-- [ ] Optional: sort by A–Z, most visits or last visit.
 
 ## Phase 5 — Deploy
 - [x] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
@@ -111,18 +110,13 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [ ] Put the font files in a private repo and set `FONTS_REPO` and `FONTS_TOKEN` in Cloudflare.
 - [ ] Remove the font files from the git history, then make the repo public.
 
-## Phase 7 — iOS Shortcut "add visit here"
-- [ ] Create a fine-grained GitHub token scoped to **this repo only**, with permission **contents: read & write**. It lives inside the Shortcut, so keep the scope minimal.
-- [ ] Shortcut flow:
-  1. Get current location.
-  2. Fetch `places.geojson` from the live site and offer the nearest ~5 places plus "new place…".
-  3. For a new place, ask for title and category, and slugify the title (lowercase, strip diacritics, hyphens).
-  4. Ask for a note (dictation works).
-  5. Pick photos, resize them to 2000px on the long side, convert to JPEG, and **drop metadata** (so no GPS ends up in public photos).
-  6. Create the files through the GitHub contents API: `PUT /repos/{owner}/{repo}/contents/{path}` with base64 content.
-- [ ] Problem: each PUT is its own commit, which means several builds. Either accept it (Cloudflare queues builds), or use the Git Data API (blobs → tree → commit → update ref) for one commit. Start simple, improve later.
-- [ ] Write the Shortcut steps up in `docs/shortcut.md` so it can be rebuilt.
-- [ ] Optional: a "share sheet" variant that takes photos from the Photos app and uses their EXIF location (read before stripping).
+## Phase 7 — Quick add at /add
+Replaces the iOS Shortcut: a page on the site can be tested, sorts places by distance and works on any phone.
+- [x] Nearest places first, search, or a new place set on a small map.
+- [x] Date, note and photos. Photos are redrawn at 2000px as JPEG, which drops their metadata.
+- [x] Everything is saved as one commit through GitHub's Git Data API, so there is one build.
+- [x] Icon and manifest for the home screen.
+- [ ] Test on the phone with a real token: add a visit with 3 photos and confirm it appears on the live site.
 
 ## Phase 8 — Polish
 - [x] Mobile: full-screen map with filter tags at the top (like praha.camp) and one button for the list and search. Tapping a pin shows a card, which opens the full place. (Replaces the draggable bottom sheet.)
