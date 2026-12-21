@@ -4,6 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
 import { getCategories } from '../lib/categories';
 import { toGeoJSON } from '../lib/geojson';
+import { MAX_PHOTOS } from '../lib/photos';
 import { getPlaces } from '../lib/places';
 
 const categories = await getCategories();
@@ -61,9 +62,10 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 					</div>
 
 					<div>
-						<label class="button" for="photos">add photos</label>
+						<label class="button" for="photos">add up to {MAX_PHOTOS} photos</label>
 						<input id="photos" type="file" accept="image/*" multiple />
 						<div id="thumbs"></div>
+						<p id="photo-status" role="status"></p>
 					</div>
 
 					<div>
@@ -281,9 +283,13 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 		color: inherit;
 	}
 
+	#photo-status:not(:empty) {
+		margin-top: 8px;
+	}
+
 	#thumbs:not(:empty) {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(3, 1fr);
 		gap: 8px;
 		margin-top: 8px;
 	}
@@ -291,7 +297,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 	#thumbs button[type] {
 		position: relative;
 		min-height: 0;
-		aspect-ratio: 1;
+		aspect-ratio: 6 / 7;
 		padding: 0;
 		overflow: hidden;
 	}

@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { MAX_PHOTOS } from './lib/photos';
 
 /** A GeoJSON point as text, which is how the map field at /admin stores it. Longitude comes first. */
 const location = z.string().transform((value, ctx) => {
@@ -45,7 +46,7 @@ const visits = defineCollection({
 		z.object({
 			place: reference('places'),
 			date: z.coerce.date(),
-			photos: z.array(image()).default([]),
+			photos: z.array(image()).max(MAX_PHOTOS).default([]),
 		}),
 });
 

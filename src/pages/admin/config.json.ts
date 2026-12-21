@@ -1,4 +1,5 @@
 // Configuration of the editor at /admin (Sveltia CMS). Must match src/content.config.ts.
+import { MAX_PHOTOS } from '../../lib/photos';
 import { BRANCH, REPO } from '../../lib/repo';
 
 const config = {
@@ -55,7 +56,14 @@ const config = {
 					format: 'YYYY-MM-DD',
 					default: '{{now}}',
 				},
-				{ name: 'photos', label: 'Photos', widget: 'image', multiple: true, required: false },
+				{
+					name: 'photos',
+					label: 'Photos',
+					widget: 'image',
+					multiple: true,
+					max: MAX_PHOTOS,
+					required: false,
+				},
 				{ name: 'body', label: 'Note', widget: 'markdown', required: false },
 			],
 		},

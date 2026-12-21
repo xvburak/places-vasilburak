@@ -43,17 +43,16 @@ const visits = await Promise.all(
 						<time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time> <Content />
 					</div>
 					{photos.length > 0 && (
-						<div class:list={['photos', { single: photos.length === 1 }]}>
+						<div class="photos">
 							{photos.map(({ src, full }) => (
 								<a href={full.src} data-photo>
 									<Image
 										src={src}
-										widths={[400, 800]}
-										sizes={
-											photos.length === 1
-												? '(max-width: 700px) 100vw, 344px'
-												: '(max-width: 700px) 50vw, 170px'
-										}
+										width={840}
+										height={980}
+										fit="cover"
+										widths={[420, 840]}
+										sizes={`(max-width: 700px) ${Math.round(100 / photos.length)}vw, ${Math.round(344 / photos.length)}px`}
 										alt={`${title}, ${formatDate(date)}`}
 									/>
 								</a>

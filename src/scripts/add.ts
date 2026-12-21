@@ -1,5 +1,6 @@
 import type { Map as MapboxMap } from 'mapbox-gl';
 import type { PlaceFeatureCollection } from '../lib/geojson';
+import { MAX_PHOTOS } from '../lib/photos';
 import { fold, slugify } from '../lib/text';
 import { createGitHub, GitHubError, type NewFile } from './github';
 
@@ -26,6 +27,7 @@ const title = $<HTMLInputElement>('title');
 const date = $<HTMLInputElement>('date');
 const photoInput = $<HTMLInputElement>('photos');
 const thumbs = $('thumbs');
+const photoStatus = $('photo-status');
 const note = $<HTMLTextAreaElement>('note');
 const status = $('status');
 const done = $('done');
@@ -195,7 +197,10 @@ async function openMap() {
 let photos: File[] = [];
 
 photoInput.addEventListener('change', () => {
-	photos.push(...photoInput.files!);
+	const picked = [...photos, ...photoInput.files!];
+	photos = picked.slice(0, MAX_PHOTOS);
+	photoStatus.textContent =
+		picked.length > MAX_PHOTOS ? `only the first ${MAX_PHOTOS} photos were kept` : '';
 	// Lets the same photo be picked again after removing it.
 	photoInput.value = '';
 	renderThumbs();
@@ -214,6 +219,7 @@ function renderThumbs() {
 			button.append(img);
 			button.addEventListener('click', () => {
 				photos = photos.filter((other) => other !== photo);
+				photoStatus.textContent = '';
 				renderThumbs();
 			});
 			return button;

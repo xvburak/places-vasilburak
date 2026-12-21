@@ -1,6 +1,6 @@
 # places
 
-A personal map of places I've been and would go back to. Each place has a location, a category and a list of visits with a date, a note and photos.
+A personal map of places I've been and would go back to. Each place has a location, a category and a list of visits with a date, a note and up to three photos.
 
 Live at [places.vasilburak.com](https://places.vasilburak.com).
 
