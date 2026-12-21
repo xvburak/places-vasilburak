@@ -93,21 +93,21 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 
 ## Phase 5 — Deploy
 - [x] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
-- [ ] Add `places.vasilburak.com` as a custom domain in Pages **first**, then add the CNAME to `<project>.pages.dev` at GoDaddy (the other way round gives a 522 error).
-- [ ] Create a separate Mapbox prod token restricted to `places.vasilburak.com` and `<project>.pages.dev` (no wildcards; subdomains are included automatically, and the default token can't be restricted).
-- [ ] Confirm a commit → build → live loop takes about a minute.
+- [x] Add `places.vasilburak.com` as a custom domain in Pages **first**, then add the CNAME to `<project>.pages.dev` at GoDaddy (the other way round gives a 522 error).
+- [x] Create a separate Mapbox prod token restricted to `places.vasilburak.com` and `<project>.pages.dev` (no wildcards; subdomains are included automatically, and the default token can't be restricted).
+- [x] Confirm a commit → build → live loop takes about a minute.
 
 ## Phase 6 — Sveltia CMS at /admin
 - [x] `public/admin/index.html` loads a fixed version of Sveltia with an integrity hash. `src/pages/admin/config.json.ts` generates its configuration.
 - [x] Backend `github`, this repo, branch `main`. Sign in with a personal access token, so no login server is needed.
 - [x] Collections `places` (with a map picker) and `visits` (photos next to the entry), matching `src/content.config.ts`.
 - [x] Photos are resized to 2000px and converted to WebP on upload, which also drops their GPS data.
-- [ ] Create a fine-grained GitHub token for this repo only (contents: read and write) and sign in at `/admin`.
-- [ ] Test on the phone: add a place, add a visit with 3 photos from the camera roll, and confirm it appears on the live site.
+- [x] Create a fine-grained GitHub token for this repo only (contents: read and write) and sign in at `/admin`.
+- [x] Test on the phone: add a place and a visit, and confirm they appear on the live site (done through `/add`).
 
 ## Going public
 - [x] Use Helvetica/Arial. ABC Areal's licence doesn't allow it in public repositories.
-- [ ] Remove the old font files and the email address from the git history, then make the repo public.
+- [x] Remove the old font files and the email address from the git history, then make the repo public.
 
 ## Phase 7 — Quick add at /add
 Replaces the iOS Shortcut: a page on the site can be tested, sorts places by distance and works on any phone.
@@ -115,16 +115,16 @@ Replaces the iOS Shortcut: a page on the site can be tested, sorts places by dis
 - [x] Date, note and photos. Photos are redrawn at 2000px as JPEG, which drops their metadata.
 - [x] Everything is saved as one commit through GitHub's Git Data API, so there is one build.
 - [x] Icon and manifest for the home screen.
-- [ ] Test on the phone with a real token: add a visit with 3 photos and confirm it appears on the live site.
+- [x] Test on the phone with a real token: a new place and a visit with a photo appeared on the live site.
 
 ## Phase 8 — Polish
 - [x] Mobile: full-screen map with filter tags at the top (like praha.camp) and one button for the list and search. Tapping a pin shows a card, which opens the full place. (Replaces the draggable bottom sheet.)
-- [ ] Empty, loading and "no results" states.
-- [ ] Typography from the mockup (a neutral grotesk), lowercase UI.
-- [ ] Keyboard: ↑/↓ in the list, Enter opens, Esc goes back, `/` focuses search.
+- [x] States: map can't load, a place is loading, nothing found, no visits yet.
+- [x] Typography: Helvetica/Arial, lowercase UI.
+- [x] Keyboard: ↑/↓ in the list, Enter opens, Esc goes back, `/` focuses search.
 - [x] Favicon (yellow dot).
-- [ ] Meta tags and an OG image per place (cover photo plus title, generated at build time).
-- [ ] Accessibility: focus states, list semantics, alt text on photos (default to place and date).
+- [x] Meta tags and a preview image per place: its cover photo without text, since apps show the title next to it. Places without photos share `public/preview.png`.
+- [x] Accessibility: focus states, list semantics, alt text on photos (default to place and date).
 - [ ] Pick the final name.
 
 ## Later / ideas

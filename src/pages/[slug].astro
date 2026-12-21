@@ -11,8 +11,17 @@ export const getStaticPaths = (async () =>
 	}))) satisfies GetStaticPaths;
 
 const { place } = Astro.props;
+const { note, category, address } = place.data;
+// With neither a note nor an address, the layout's general description is used.
+const description =
+	note || [category === 'other' ? '' : category, address].filter(Boolean).join(', ') || undefined;
 ---
 
-<Layout title={place.data.title} selected={place.slug}>
+<Layout
+	title={place.data.title}
+	description={description}
+	cover={place.cover}
+	selected={place.slug}
+>
 	<PlaceDetail place={place} />
 </Layout>

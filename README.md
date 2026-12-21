@@ -2,9 +2,11 @@
 
 A personal map of places I've been and would go back to. Each place has a location, a category and a list of visits with a date, a note and photos.
 
-Live at [places-vasilburak.pages.dev](https://places-vasilburak.pages.dev).
+Live at [places.vasilburak.com](https://places.vasilburak.com).
 
 Built with [Astro](https://astro.build) and [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js/), without a UI framework. The content is Markdown in this repo, edited with [Sveltia CMS](https://sveltiacms.app).
+
+Keyboard: `/` searches, `↑` `↓` walk through the list, `Enter` opens a place and `Esc` goes back.
 
 ## Run it
 

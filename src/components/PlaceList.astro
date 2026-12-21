@@ -14,7 +14,8 @@ const used = new Set(places.map((place) => place.data.category));
 const categories = CATEGORIES.filter((category) => used.has(category));
 ---
 
-<section id="list" class="view" aria-label="all places" hidden={hidden}>
+<section id="list" class="view" aria-label="all places" hidden={hidden} tabindex="-1">
+	<h1 class="sr-only">places</h1>
 	<input id="search" type="search" placeholder="search…" aria-label="search places" autocomplete="off" enterkeyhint="search" />
 	{/* Part of the list; on phones also a sheet over the map. */}
 	<div id="filter">
@@ -40,18 +41,23 @@ const categories = CATEGORIES.filter((category) => used.has(category));
 			<button type="button" id="cancel-filter">cancel</button>
 		</div>
 	</div>
-	<ul class="scroll" id="rows">
+	{/* Safari drops the list role when the bullets are hidden. */}
+	<ul class="scroll" id="rows" role="list">
 		{
 			places.map((place) => (
 				<li>
 					<a class="row" href={`/${place.slug}`} data-slug={place.slug}>
 						<span>{place.data.title}</span>
-						{place.count > 0 && <span class="count">{place.count}×</span>}
+						{place.count > 0 && <span class="count">{place.count}×<span class="sr-only"> visited</span></span>}
 					</a>
 				</li>
 			))
 		}
 	</ul>
-	<p id="no-results" hidden>nothing found.</p>
+	<div id="no-results" hidden>
+		<p>nothing found.</p>
+		<button type="button" class="desktop-only">clear filter</button>
+	</div>
+	<p id="result-count" class="sr-only" role="status"></p>
 	<button type="button" id="confirm" class="mobile-only">show on map</button>
 </section>

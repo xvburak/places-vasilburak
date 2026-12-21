@@ -14,6 +14,7 @@ const noResults = $('no-results');
 const card = $<HTMLAnchorElement>('card');
 const filter = $('filter');
 const openList = $('open-list');
+const openFilter = $('open-filter');
 const clearFilterTag = $('clear-filter');
 const countTag = $('count');
 const confirm = $('confirm');
@@ -32,6 +33,9 @@ const map = createMap({
 	},
 	onBackground() {
 		if (current.view === 'card' && isMobile()) goToMap();
+	},
+	onError() {
+		$('map-error').hidden = false;
 	},
 });
 
@@ -89,6 +93,7 @@ function applyFilter() {
 	search.placeholder = picked ? `search in ${picked}…` : 'search…';
 	confirm.textContent = matchCount > 0 ? `show ${matchCount} on map` : 'clear filter';
 	countTag.textContent = matchCount === 1 ? '1 place' : `${matchCount} places`;
+	$('result-count').textContent = countTag.textContent;
 	const label = [picked, search.value.trim()].filter(Boolean).join(', ');
 	clearFilterTag.querySelector('span')!.textContent = label;
 	clearFilterTag.ariaLabel = `clear filter: ${label}`;
@@ -191,7 +196,10 @@ async function show(state: State, camera?: GoOptions['camera']) {
 	// Moving between a place's card and its page doesn't need to move the map.
 	map.select(slug, slug === before.slug ? 'stay' : camera);
 
+	const root = document.documentElement;
+	delete root.dataset.loading;
 	if (view === 'detail') {
+		if (!pages.has(slug!)) root.dataset.loading = '';
 		let page: Page;
 		try {
 			page = await loadPage(slug!);
@@ -202,6 +210,7 @@ async function show(state: State, camera?: GoOptions['camera']) {
 		}
 		// Something else may have been opened while this was loading.
 		if (current !== state) return;
+		delete root.dataset.loading;
 		document.title = page.title;
 		detail.innerHTML = page.html;
 	} else {
@@ -209,7 +218,7 @@ async function show(state: State, camera?: GoOptions['camera']) {
 	}
 
 	if (view === 'card') fillCard(slug!);
-	document.documentElement.dataset.view = view;
+	root.dataset.view = view;
 	detail.hidden = view !== 'detail';
 	list.hidden = view === 'detail';
 
@@ -219,6 +228,7 @@ async function show(state: State, camera?: GoOptions['camera']) {
 	}
 
 	rowList.scrollTop = listScroll;
+	if (isMobile()) moveFocus(view, before.view);
 	// On phones the categories are one long row.
 	if (view === 'list') {
 		filter.querySelector(':checked + span')!.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -228,6 +238,18 @@ async function show(state: State, camera?: GoOptions['camera']) {
 		row?.focus({ preventScroll: true });
 		row?.scrollIntoView({ block: 'nearest' });
 	}
+}
+
+/** Phones hide what was focused when the view changes, so continue from the matching place in the new one. */
+function moveFocus(view: View, before: View) {
+	const target = {
+		map: before === 'list' ? openList : before === 'filter' ? openFilter : null,
+		card,
+		filter: filter.querySelector<HTMLElement>(':checked'),
+		list,
+		detail: null,
+	}[view];
+	target?.focus({ preventScroll: true });
 }
 
 function fillCard(slug: string) {
@@ -289,8 +311,12 @@ card.addEventListener('click', (e) => {
 
 openList.addEventListener('click', () => go({ view: 'list', slug: null }));
 clearFilterTag.addEventListener('click', clearFilter);
+noResults.querySelector('button')!.addEventListener('click', () => {
+	clearFilter();
+	search.focus();
+});
 
-$('open-filter').addEventListener('click', () => {
+openFilter.addEventListener('click', () => {
 	if (current.view === 'filter') history.back();
 	else go({ view: 'filter', slug: null });
 });
@@ -305,7 +331,48 @@ confirm.addEventListener('click', () => {
 	else clearFilter();
 });
 search.addEventListener('keydown', (e) => {
-	if (e.key === 'Enter' && isMobile() && matchCount > 0) closeList();
+	if (e.key !== 'Enter' || matchCount === 0) return;
+	if (isMobile()) closeList();
+	else if (search.value.trim()) visibleRows()[0]!.click();
+});
+
+// --- Keyboard: / searches, the arrows walk through the list, Escape goes one step back ---
+
+const visibleRows = () => [...rows.values()].filter((row) => !row.parentElement!.hidden);
+
+document.addEventListener('keydown', (e) => {
+	// An open photo has its own keys.
+	if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+	const target = e.target as HTMLElement;
+	const isTyping = target === search;
+
+	if (e.key === '/' && !isTyping) {
+		e.preventDefault();
+		if (isMobile()) go({ view: 'list', slug: null });
+		else if (current.view === 'detail') go({ view: 'map', slug: null });
+		search.focus();
+		search.select();
+	} else if (e.key === 'Escape') {
+		if (isTyping && search.value) {
+			e.preventDefault();
+			search.value = '';
+			applyFilter();
+		} else if (current.view === 'detail') detail.querySelector<HTMLElement>('.back')!.click();
+		else if (current.view === 'filter') history.back();
+		else if (current.view === 'card') goToMap();
+		else if (current.view === 'list') closeList();
+		else target.blur();
+	} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+		// Elsewhere the arrows already do something, such as moving the map or picking a category.
+		const isInList = isTyping || rowList.contains(target) || target === list || target === document.body;
+		if (!isInList || list.hidden || (isMobile() && current.view !== 'list')) return;
+		e.preventDefault();
+		const shown = visibleRows();
+		const index = shown.indexOf(target as HTMLAnchorElement);
+		if (e.key === 'ArrowDown') (shown[index + 1] ?? target).focus();
+		else if (index > 0) shown[index - 1]!.focus();
+		else search.focus();
+	}
 });
 
 // --- My location ---

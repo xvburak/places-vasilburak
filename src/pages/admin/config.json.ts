@@ -10,7 +10,7 @@ const config = {
 		// Signing in with GitHub itself would need a separate login server.
 		auth_methods: ['token'],
 	},
-	site_url: 'https://places-vasilburak.pages.dev',
+	site_url: import.meta.env.SITE,
 	// Required, but unused: photos are stored next to their visit.
 	media_folder: 'src/content/visits',
 	media_libraries: {

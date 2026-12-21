@@ -20,9 +20,11 @@ interface MapOptions {
 	onSelect: (slug: string) => void;
 	/** A click on the map that hit neither a pin nor a cluster. */
 	onBackground: () => void;
+	/** The map can't be shown at all, for example without a connection. */
+	onError: () => void;
 }
 
-export function createMap({ data, onSelect, onBackground }: MapOptions) {
+export function createMap({ data, onSelect, onBackground, onError }: MapOptions) {
 	const container = document.getElementById('map')!;
 	const panel = document.getElementById('panel')!;
 	const bySlug = new Map(data.features.map((f) => [f.properties.slug, f]));
@@ -146,6 +148,12 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 			zoom: Math.max(map.getZoom(), PLACE_ZOOM),
 		});
 	}
+
+	map.on('error', ({ error }) => {
+		console.error(error);
+		// Single tiles may fail later on, which is no reason to give up on the map.
+		if (!loaded) onError();
+	});
 
 	// Not `load`, which waits for every map tile and would hold back the pins.
 	map.once('style.load', () => {

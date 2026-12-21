@@ -33,7 +33,8 @@ const visits = await Promise.all(
 		<p class="meta">{lat.toFixed(4)}, {lng.toFixed(4)} &nbsp;•&nbsp; {category}</p>
 		{note && <p>{note}</p>}
 	</div>
-	<ol class="visits">
+	{visits.length === 0 && <p class="no-visits">nothing written down yet.</p>}
+	<ol class="visits" role="list">
 		{
 			visits.map(({ date, Content, photos }) => (
 				<li>
