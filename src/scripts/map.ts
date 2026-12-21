@@ -1,5 +1,5 @@
 import mapboxgl, { type GeoJSONSource } from 'mapbox-gl';
-import type { PlaceFeature, PlaceFeatureCollection } from '../lib/geojson';
+import type { PlaceFeatureCollection } from '../lib/geojson';
 
 const GREEN = '#4cd964';
 const RED = '#f15431';
@@ -7,13 +7,23 @@ const PLACE_ZOOM = 14.5;
 
 const EMPTY: PlaceFeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export function createMap() {
+interface MapOptions {
+	data: PlaceFeatureCollection;
+	onSelect: (slug: string) => void;
+	/** Called with null when the pointer leaves a dot. */
+	onHover: (slug: string | null) => void;
+}
+
+export function createMap({ data, onSelect, onHover }: MapOptions) {
 	const container = document.getElementById('map')!;
 	const panel = document.getElementById('panel')!;
-	const data: PlaceFeatureCollection = JSON.parse(
-		document.getElementById('places-data')!.textContent!,
-	);
 	const bySlug = new Map(data.features.map((f) => [f.properties.slug, f]));
+
+	// Kept outside the map because it can change before the style has loaded.
+	let selected: string | null = null;
+	let highlighted: string | null = null;
+	let visible = data;
+	let loaded = false;
 
 	const map = new mapboxgl.Map({
 		container,
@@ -51,10 +61,17 @@ export function createMap() {
 		});
 	}
 
-	function select(slug: string) {
-		const feature = bySlug.get(slug);
+	function drawRedDots() {
+		if (!loaded) return;
+		const features = [selected, highlighted].flatMap((slug) => bySlug.get(slug ?? '') ?? []);
+		map
+			.getSource<GeoJSONSource>('selected')!
+			.setData({ type: 'FeatureCollection', features });
+	}
+
+	function flyToSelected() {
+		const feature = bySlug.get(selected ?? '');
 		if (!feature) return;
-		showSelected(map, feature);
 		map.flyTo({
 			center: feature.geometry.coordinates,
 			zoom: Math.max(map.getZoom(), PLACE_ZOOM),
@@ -62,10 +79,10 @@ export function createMap() {
 	}
 
 	map.on('load', () => {
-		addLayers(map, data);
-
-		const preselected = container.dataset.selected;
-		if (preselected) select(preselected);
+		loaded = true;
+		addLayers(map, visible);
+		drawRedDots();
+		flyToSelected();
 
 		map.on('click', 'clusters', (e) => {
 			const cluster = e.features?.[0];
@@ -81,16 +98,45 @@ export function createMap() {
 
 		map.on('click', 'dots', (e) => {
 			const slug = e.features?.[0]?.properties?.slug;
-			if (slug) select(slug);
+			if (slug) onSelect(slug);
 		});
 
 		for (const layer of ['clusters', 'dots']) {
 			map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
 			map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
 		}
+
+		let hovered: string | null = null;
+		const hover = (slug: string | null) => {
+			if (slug === hovered) return;
+			hovered = slug;
+			onHover(slug);
+		};
+		map.on('mousemove', 'dots', (e) => hover(e.features?.[0]?.properties?.slug ?? null));
+		map.on('mouseleave', 'dots', () => hover(null));
 	});
 
-	return { map, select };
+	return {
+		/** Marks a place red and flies to it. Null clears the selection and leaves the camera alone. */
+		select(slug: string | null) {
+			selected = slug;
+			drawRedDots();
+			if (loaded) flyToSelected();
+		},
+		/** Marks a place red without moving the map. */
+		highlight(slug: string | null) {
+			highlighted = slug;
+			drawRedDots();
+		},
+		/** Limits the map to the given places. */
+		filter(slugs: Set<string>) {
+			visible = {
+				type: 'FeatureCollection',
+				features: data.features.filter((f) => slugs.has(f.properties.slug)),
+			};
+			if (loaded) map.getSource<GeoJSONSource>('places')!.setData(visible);
+		},
+	};
 }
 
 function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
@@ -101,7 +147,7 @@ function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 		clusterRadius: 32,
 		clusterMaxZoom: 15,
 	});
-	// The selected place gets its own unclustered source, so it stays visible when zoomed out.
+	// Selected and highlighted places get their own unclustered source, so they stay visible when zoomed out.
 	map.addSource('selected', { type: 'geojson', data: EMPTY });
 
 	map.addLayer({
@@ -136,12 +182,6 @@ function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 		source: 'selected',
 		paint: { 'circle-color': RED, 'circle-radius': 9 },
 	});
-}
-
-function showSelected(map: mapboxgl.Map, feature: PlaceFeature) {
-	map
-		.getSource<GeoJSONSource>('selected')!
-		.setData({ type: 'FeatureCollection', features: [feature] });
 }
 
 /** A green rounded rectangle whose middle stretches to fit the count. */

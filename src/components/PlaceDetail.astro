@@ -1,0 +1,64 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import type { Place } from '../lib/places';
+import { formatDate } from '../lib/text';
+
+interface Props {
+	place: Place;
+}
+
+const { title, lat, lng, category, note } = Astro.props.place.data;
+
+const visits = await Promise.all(
+	Astro.props.place.visits.map(async (visit) => ({
+		date: visit.data.date,
+		Content: (await render(visit)).Content,
+		photos: await Promise.all(
+			visit.data.photos.map(async (src) => ({
+				src,
+				full: await getImage({ src, width: Math.min(1600, src.width), format: 'webp' }),
+			})),
+		),
+	})),
+);
+---
+
+{/* Styles live in global.css: this markup is also injected into other pages by scripts/app.ts. */}
+<a class="back" href="/">← all places</a>
+<div class="scroll">
+	<div class="intro">
+		<h1 tabindex="-1">{title}</h1>
+		<p class="meta">{lat.toFixed(4)}, {lng.toFixed(4)} &nbsp;•&nbsp; {category}</p>
+		{note && <p>{note}</p>}
+	</div>
+	<ol class="visits">
+		{
+			visits.map(({ date, Content, photos }) => (
+				<li>
+					<div class="note">
+						<time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time> <Content />
+					</div>
+					{photos.length > 0 && (
+						<div class:list={['photos', { single: photos.length === 1 }]}>
+							{photos.map(({ src, full }) => (
+								<a href={full.src} data-photo>
+									<Image
+										src={src}
+										widths={[400, 800]}
+										sizes={
+											photos.length === 1
+												? '(max-width: 700px) 100vw, 344px'
+												: '(max-width: 700px) 50vw, 170px'
+										}
+										alt={`${title}, ${formatDate(date)}`}
+									/>
+								</a>
+							))}
+						</div>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</div>

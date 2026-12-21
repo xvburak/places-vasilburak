@@ -1,12 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getPlaces } from '../lib/places';
-
-const places = await getPlaces();
 ---
 
-<Layout>
-	<ul>
-		{places.map((place) => <li><a href={`/${place.slug}`}>{place.data.title}</a> {place.count}×</li>)}
-	</ul>
-</Layout>
+<Layout />

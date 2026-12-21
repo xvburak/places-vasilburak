@@ -1,0 +1,27 @@
+---
+import type { Place } from '../lib/places';
+
+interface Props {
+	places: Place[];
+	hidden: boolean;
+}
+
+const { places, hidden } = Astro.props;
+---
+
+<section id="list" class="view" aria-label="all places" hidden={hidden}>
+	<input id="search" type="search" placeholder="search…" aria-label="search places" autocomplete="off" />
+	<ul class="scroll" id="rows">
+		{
+			places.map((place) => (
+				<li>
+					<a class="row" href={`/${place.slug}`} data-slug={place.slug}>
+						<span>{place.data.title}</span>
+						<span class="count">{place.count}×</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+	<p id="no-results" hidden>nothing found.</p>
+</section>

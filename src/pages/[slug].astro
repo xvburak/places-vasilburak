@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import PlaceDetail from '../components/PlaceDetail.astro';
 import Layout from '../layouts/Layout.astro';
 import { getPlaces } from '../lib/places';
 
@@ -13,6 +14,5 @@ const { place } = Astro.props;
 ---
 
 <Layout title={place.data.title} selected={place.slug}>
-	<a href="/">← all places</a>
-	<h1>{place.data.title}</h1>
+	<PlaceDetail place={place} />
 </Layout>

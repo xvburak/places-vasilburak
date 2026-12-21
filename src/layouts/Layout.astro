@@ -1,6 +1,7 @@
 ---
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
+import PlaceList from '../components/PlaceList.astro';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
 
@@ -16,8 +17,9 @@ for (const name of ['PUBLIC_MAPBOX_TOKEN', 'PUBLIC_MAPBOX_STYLE']) {
 	if (!import.meta.env[name]) throw new Error(`${name} is not set. See .env.example.`);
 }
 
+const places = await getPlaces();
 // Inlined so the map draws without an extra request. `<` is escaped so a title can't close the script tag.
-const mapData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\\u003c');
+const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -34,12 +36,18 @@ const mapData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\\u0
 		<div id="map" data-selected={selected}></div>
 		<main id="panel">
 			<header>places i've been and would go back to.</header>
-			<div class="panel-body"><slot /></div>
+			<PlaceList places={places} hidden={selected !== undefined} />
+			<article id="detail" class="view" hidden={selected === undefined}><slot /></article>
 		</main>
+		<dialog id="lightbox" aria-label="photo">
+			<img alt="" />
+			<button type="button" data-step="-1" aria-label="previous photo">←</button>
+			<button type="button" data-step="1" aria-label="next photo">→</button>
+			<button type="button" data-close aria-label="close">×</button>
+		</dialog>
 		<script is:inline type="application/json" id="places-data" set:html={mapData} />
 		<script>
-			import { createMap } from '../scripts/map';
-			createMap();
+			import '../scripts/app';
 		</script>
 	</body>
 </html>

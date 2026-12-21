@@ -81,13 +81,13 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [x] Fit to all places on first load. When a place is preselected via its URL, fly to it instead.
 
 ## Phase 4 — Panel and routing
-- [ ] **List view:** header, search, rows of `title … N×` with stripes and the salmon active row.
-- [ ] Hovering a row highlights its marker, and hovering a marker highlights its row.
-- [ ] **Detail view:** back link, title, meta line, visits (date + note + photos).
-- [ ] Generate a static page per place at `src/pages/[slug].astro`, rendered with the detail panel open. This gives shareable URLs and works without JS.
-- [ ] Inside the app, intercept clicks and switch views client-side with the History API (no full reload, map stays alive). Back/forward must work. Fetch detail HTML from the static page, or embed the detail data; choose one.
-- [ ] Photos: use Astro `<Image>`/`getImage` for responsive webp (about 400w for thumbs, 1600w for full). Add a simple lightbox without a heavy library.
-- [ ] **Search:** client-side, ignoring diacritics (`str.normalize('NFD').replace(/\p{Diacritic}/gu, '')`). Match title and category, and filter both the list and the map.
+- [x] **List view:** header, search, rows of `title … N×` with stripes and the salmon active row.
+- [x] Hovering a row highlights its marker, and hovering a marker highlights its row.
+- [x] **Detail view:** back link, title, meta line, visits (date + note + photos).
+- [x] Generate a static page per place at `src/pages/[slug].astro`, rendered with the detail panel open. This gives shareable URLs and works without JS.
+- [x] Inside the app, intercept clicks and switch views client-side with the History API (no full reload, map stays alive). Back/forward must work. Fetch detail HTML from the static page, or embed the detail data; choose one.
+- [x] Photos: use Astro `<Image>`/`getImage` for responsive webp (about 400w for thumbs, 1600w for full). Add a simple lightbox without a heavy library.
+- [x] **Search:** client-side, ignoring diacritics (`str.normalize('NFD').replace(/\p{Diacritic}/gu, '')`). Match title and category, and filter both the list and the map.
 - [ ] Optional: category chips; sort by A–Z, most visits or last visit.
 
 ## Phase 5 — Deploy
