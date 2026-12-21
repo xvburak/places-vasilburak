@@ -2,10 +2,11 @@
 // Quick form for adding a visit from a phone. Saves straight to GitHub, like the editor at /admin.
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
-import { CATEGORIES } from '../lib/categories';
+import { getCategories } from '../lib/categories';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
 
+const categories = await getCategories();
 const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\\u003c');
 ---
 
@@ -45,8 +46,8 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 						<fieldset>
 							<legend>category</legend>
 							<div id="chips">
-								{CATEGORIES.map((category) => (
-									<label><input type="radio" name="category" value={category} required /><span>{category}</span></label>
+								{categories.map(({ slug, title }) => (
+									<label><input type="radio" name="category" value={slug} required /><span>{title}</span></label>
 								))}
 							</div>
 						</fieldset>

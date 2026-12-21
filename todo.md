@@ -22,6 +22,8 @@ Places and visits are separate flat collections. This keeps both the CMS and `/a
 
 ```
 src/content/
+  categories/
+    cafe.md                 # frontmatter only: title: café
   places/
     sauna-na-lodi.md        # frontmatter only
   visits/
@@ -35,7 +37,7 @@ src/content/
 ```yaml
 title: sauna na lodi
 location: '{"type":"Point","coordinates":[14.4135,50.0712]}'  # GeoJSON as text, longitude first; what the CMS map field saves
-category: sauna          # one of the fixed list
+category: sauna          # file name of the category
 address: ""              # optional
 note: ""                 # optional, short description of the place itself
 ```
@@ -125,12 +127,8 @@ Replaces the iOS Shortcut: a page on the site can be tested, sorts places by dis
 - [x] Favicon (yellow dot).
 - [x] Meta tags and a preview image per place: its cover photo without text, since apps show the title next to it. Places without photos share `public/preview.png`.
 - [x] Accessibility: focus states, list semantics, alt text on photos (default to place and date).
-- [ ] Pick the final name.
 
 ## Later / ideas
 - [ ] Private places (kept out of the build, or in a separate private branch).
-- [ ] Import from Google Maps saved places.
-- [ ] Stats page: most visited, visits per year.
-- [ ] Trips: group visits and draw a route line.
 - [ ] RSS of latest visits.
 - [ ] If the repo gets heavy from photos, move originals to Cloudflare R2 and keep only references in git.

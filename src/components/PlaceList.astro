@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { CATEGORIES } from '../lib/categories';
+import { getCategories } from '../lib/categories';
 import type { Place } from '../lib/places';
 
 interface Props {
@@ -10,8 +10,10 @@ interface Props {
 
 const { places, hidden } = Astro.props;
 
-const used = new Set(places.map((place) => place.data.category));
-const categories = CATEGORIES.filter((category) => used.has(category));
+const used = new Set(places.map((place) => place.category.slug));
+const categories = (await getCategories())
+	.filter((category) => used.has(category.slug))
+	.map((category) => category.title);
 ---
 
 <section id="list" class="view" aria-label="all places" hidden={hidden} tabindex="-1">

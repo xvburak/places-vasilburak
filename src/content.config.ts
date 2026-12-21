@@ -1,7 +1,6 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { CATEGORIES } from './lib/categories';
 
 /** A GeoJSON point as text, which is how the map field at /admin stores it. Longitude comes first. */
 const location = z.string().transform((value, ctx) => {
@@ -23,12 +22,18 @@ const location = z.string().transform((value, ctx) => {
 	}
 });
 
+const categories = defineCollection({
+	loader: glob({ pattern: '*.md', base: './src/content/categories' }),
+	schema: z.object({ title: z.string().min(1) }),
+});
+
 const places = defineCollection({
 	loader: glob({ pattern: '*.md', base: './src/content/places' }),
 	schema: z.object({
 		title: z.string().min(1),
 		location,
-		category: z.enum(CATEGORIES),
+		/** File name of the category. Checked in src/lib/places.ts. */
+		category: z.string(),
 		address: z.string().default(''),
 		note: z.string().default(''),
 	}).transform(({ location, ...place }) => ({ ...place, ...location })),
@@ -44,4 +49,4 @@ const visits = defineCollection({
 		}),
 });
 
-export const collections = { places, visits };
+export const collections = { categories, places, visits };

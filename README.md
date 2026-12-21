@@ -30,6 +30,8 @@ npm run dev
 
 Open `/admin` on the live site and sign in with a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to this repo, with **Contents: read and write**. Saving makes a commit, which rebuilds the site. Photos are shrunk, and their GPS data removed, before they are uploaded.
 
+Categories are edited there too, or added straight from the place form. A category shows up in the filter once a place uses it.
+
 On a phone, `/add` is quicker. It lists the nearest places, takes a note and photos, and saves them as one commit. Paste the same kind of token once; it is kept in that browser. Add the page to the home screen to open it like an app.
 
 Or add the files by hand:
@@ -44,7 +46,7 @@ src/content/visits/2024-10-21-dok/01.jpg
 # places/dok.md
 title: dok
 location: '{"type":"Point","coordinates":[15.04813,50.75981]}' # longitude first
-category: café # one of src/lib/categories.ts
+category: cafe # file name of the category, in src/content/categories
 address: Nákladní 431, Liberec
 note: ''
 ```

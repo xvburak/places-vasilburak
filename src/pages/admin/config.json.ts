@@ -1,5 +1,4 @@
 // Configuration of the editor at /admin (Sveltia CMS). Must match src/content.config.ts.
-import { CATEGORIES } from '../../lib/categories';
 import { BRANCH, REPO } from '../../lib/repo';
 
 const config = {
@@ -78,10 +77,26 @@ const config = {
 					center: [14.42, 50.08],
 					zoom: 11,
 				},
-				{ name: 'category', label: 'Category', widget: 'select', options: [...CATEGORIES] },
+				{
+					name: 'category',
+					label: 'Category',
+					widget: 'relation',
+					collection: 'categories',
+					value_field: '{{slug}}',
+					display_fields: ['title'],
+					search_fields: ['title'],
+				},
 				{ name: 'address', label: 'Address', required: false },
 				{ name: 'note', label: 'Note', widget: 'text', required: false },
 			],
+		},
+		{
+			name: 'categories',
+			label: 'Categories',
+			label_singular: 'Category',
+			folder: 'src/content/categories',
+			create: true,
+			fields: [{ name: 'title', label: 'Name' }],
 		},
 	],
 };

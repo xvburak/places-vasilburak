@@ -9,7 +9,8 @@ interface Props {
 	place: Place;
 }
 
-const { title, lat, lng, category, note } = Astro.props.place.data;
+const { title, lat, lng, note } = Astro.props.place.data;
+const category = Astro.props.place.category.title;
 
 const visits = await Promise.all(
 	Astro.props.place.visits.map(async (visit) => ({

@@ -1,10 +1,9 @@
-import type { Category } from './categories';
 import type { Place } from './places';
 
 export interface PlaceProperties {
 	slug: string;
 	title: string;
-	category: Category;
+	category: string;
 	count: number;
 	/** YYYY-MM-DD, or null if there are no visits yet. */
 	lastVisit: string | null;
@@ -25,13 +24,13 @@ export interface PlaceFeatureCollection {
 export function toGeoJSON(places: Place[]): PlaceFeatureCollection {
 	return {
 		type: 'FeatureCollection',
-		features: places.map(({ slug, data, count, lastVisit }) => ({
+		features: places.map(({ slug, data, category, count, lastVisit }) => ({
 			type: 'Feature',
 			geometry: { type: 'Point', coordinates: [data.lng, data.lat] },
 			properties: {
 				slug,
 				title: data.title,
-				category: data.category,
+				category: category.title,
 				count,
 				lastVisit: lastVisit?.toISOString().slice(0, 10) ?? null,
 			},

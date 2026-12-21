@@ -1,11 +1,14 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { getCategories, type Category } from './categories';
+import { slugify } from './text';
 
 export type Visit = CollectionEntry<'visits'>;
 
 export interface Place {
 	slug: string;
-	data: CollectionEntry<'places'>['data'];
+	data: Omit<CollectionEntry<'places'>['data'], 'category'>;
+	category: Category;
 	/** Newest first. */
 	visits: Visit[];
 	count: number;
@@ -16,10 +19,21 @@ export interface Place {
 
 /** All places joined with their visits, sorted by title. */
 export async function getPlaces(): Promise<Place[]> {
-	const [places, visits] = await Promise.all([
+	const [places, visits, categories] = await Promise.all([
 		getCollection('places'),
 		getCollection('visits'),
+		getCategories(),
 	]);
+
+	const categoryBySlug = new Map(categories.map((category) => [category.slug, category]));
+	function categoryOf({ id, data }: CollectionEntry<'places'>): Category {
+		// Also accept the name itself, such as `café` for `cafe`.
+		const category = categoryBySlug.get(data.category) ?? categoryBySlug.get(slugify(data.category));
+		if (category) return category;
+		throw new Error(
+			`places/${id}.md has the category "${data.category}", which isn't in src/content/categories.`,
+		);
+	}
 
 	const visitsByPlace = new Map<string, Visit[]>(places.map((place) => [place.id, []]));
 	const orphans: Visit[] = [];
@@ -45,6 +59,7 @@ export async function getPlaces(): Promise<Place[]> {
 			return {
 				slug: place.id,
 				data: place.data,
+				category: categoryOf(place),
 				visits: own,
 				count: own.length,
 				lastVisit: own[0]?.data.date,
