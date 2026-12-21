@@ -19,13 +19,9 @@ const rows = new Map(
 const map = createMap({
 	data,
 	onSelect: (slug) => navigate(`/${slug}`),
-	onHover: (slug) => {
-		highlight(slug);
-		if (slug) rows.get(slug)?.scrollIntoView({ block: 'nearest' });
-	},
 });
 
-// --- Highlight: a salmon row and a red dot, from hovering or focusing either one ---
+// --- Hovering or focusing a row highlights it and its dot ---
 
 function highlight(slug: string | null) {
 	for (const [key, row] of rows) row.classList.toggle('active', key === slug);

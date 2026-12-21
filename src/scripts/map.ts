@@ -1,20 +1,17 @@
 import mapboxgl, { type GeoJSONSource } from 'mapbox-gl';
 import type { PlaceFeatureCollection } from '../lib/geojson';
 
-const GREEN = '#4cd964';
-const RED = '#f15431';
 const PLACE_ZOOM = 14.5;
+const PIN_RADIUS = 8;
 
 const EMPTY: PlaceFeatureCollection = { type: 'FeatureCollection', features: [] };
 
 interface MapOptions {
 	data: PlaceFeatureCollection;
 	onSelect: (slug: string) => void;
-	/** Called with null when the pointer leaves a dot. */
-	onHover: (slug: string | null) => void;
 }
 
-export function createMap({ data, onSelect, onHover }: MapOptions) {
+export function createMap({ data, onSelect }: MapOptions) {
 	const container = document.getElementById('map')!;
 	const panel = document.getElementById('panel')!;
 	const bySlug = new Map(data.features.map((f) => [f.properties.slug, f]));
@@ -36,6 +33,14 @@ export function createMap({ data, onSelect, onHover }: MapOptions) {
 		pitchWithRotate: false,
 	});
 	map.touchZoomRotate.disableRotation();
+
+	const label = new mapboxgl.Popup({
+		className: 'map-label',
+		closeButton: false,
+		closeOnClick: false,
+		focusAfterOpen: false,
+		offset: 14,
+	});
 
 	// Padding makes every camera move centre on the part of the map the panel doesn't cover.
 	const updatePadding = () => map.setPadding(visiblePadding(container, panel));
@@ -61,12 +66,31 @@ export function createMap({ data, onSelect, onHover }: MapOptions) {
 		});
 	}
 
-	function drawRedDots() {
+	function drawActiveDots() {
 		if (!loaded) return;
 		const features = [selected, highlighted].flatMap((slug) => bySlug.get(slug ?? '') ?? []);
 		map
 			.getSource<GeoJSONSource>('selected')!
 			.setData({ type: 'FeatureCollection', features });
+	}
+
+	let hovered: string | null = null;
+
+	/** Pointing at a dot marks it active and shows its name. */
+	function hover(slug: string | null) {
+		if (slug === hovered) return;
+		hovered = slug;
+		highlighted = slug;
+		drawActiveDots();
+		const feature = bySlug.get(slug ?? '');
+		if (feature) {
+			label
+				.setLngLat(feature.geometry.coordinates)
+				.setText(feature.properties.title)
+				.addTo(map);
+		} else {
+			label.remove();
+		}
 	}
 
 	function flyToSelected() {
@@ -81,7 +105,7 @@ export function createMap({ data, onSelect, onHover }: MapOptions) {
 	map.on('load', () => {
 		loaded = true;
 		addLayers(map, visible);
-		drawRedDots();
+		drawActiveDots();
 		flyToSelected();
 
 		map.on('click', 'clusters', (e) => {
@@ -106,27 +130,22 @@ export function createMap({ data, onSelect, onHover }: MapOptions) {
 			map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
 		}
 
-		let hovered: string | null = null;
-		const hover = (slug: string | null) => {
-			if (slug === hovered) return;
-			hovered = slug;
-			onHover(slug);
-		};
 		map.on('mousemove', 'dots', (e) => hover(e.features?.[0]?.properties?.slug ?? null));
 		map.on('mouseleave', 'dots', () => hover(null));
 	});
 
 	return {
-		/** Marks a place red and flies to it. Null clears the selection and leaves the camera alone. */
+		/** Marks a place active and flies to it. Null clears the selection and leaves the camera alone. */
 		select(slug: string | null) {
 			selected = slug;
-			drawRedDots();
+			hover(null);
+			drawActiveDots();
 			if (loaded) flyToSelected();
 		},
-		/** Marks a place red without moving the map. */
+		/** Marks a place active without moving the map. */
 		highlight(slug: string | null) {
 			highlighted = slug;
-			drawRedDots();
+			drawActiveDots();
 		},
 		/** Limits the map to the given places. */
 		filter(slugs: Set<string>) {
@@ -138,6 +157,10 @@ export function createMap({ data, onSelect, onHover }: MapOptions) {
 		},
 	};
 }
+
+/** Reads a colour from the palette in global.css. */
+const color = (name: string) =>
+	getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 	map.addSource('places', {
@@ -155,7 +178,7 @@ function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 		type: 'circle',
 		source: 'places',
 		filter: ['!', ['has', 'point_count']],
-		paint: { 'circle-color': GREEN, 'circle-radius': 8 },
+		paint: { 'circle-color': color('--pin'), 'circle-radius': PIN_RADIUS },
 	});
 
 	const { image, options } = clusterBadge();
@@ -174,25 +197,26 @@ function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 			'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'],
 			'text-size': 13,
 		},
+		paint: { 'text-color': color('--paper') },
 	});
 
 	map.addLayer({
 		id: 'selected',
 		type: 'circle',
 		source: 'selected',
-		paint: { 'circle-color': RED, 'circle-radius': 9 },
+		paint: { 'circle-color': color('--accent'), 'circle-radius': PIN_RADIUS },
 	});
 }
 
-/** A green rounded rectangle whose middle stretches to fit the count. */
+/** A rounded rectangle whose middle stretches to fit the count. */
 function clusterBadge() {
 	const ratio = 2;
-	const size = 20 * ratio;
-	const radius = 4 * ratio;
+	const size = 24 * ratio;
+	const radius = 3 * ratio;
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = size;
 	const ctx = canvas.getContext('2d')!;
-	ctx.fillStyle = GREEN;
+	ctx.fillStyle = color('--pin');
 	ctx.beginPath();
 	ctx.roundRect(0, 0, size, size, radius);
 	ctx.fill();
@@ -204,7 +228,7 @@ function clusterBadge() {
 			pixelRatio: ratio,
 			stretchX: stretch,
 			stretchY: stretch,
-			content: [6 * ratio, 2 * ratio, size - 6 * ratio, size - 2 * ratio] as [
+			content: [8 * ratio, 4 * ratio, size - 8 * ratio, size - 4 * ratio] as [
 				number,
 				number,
 				number,

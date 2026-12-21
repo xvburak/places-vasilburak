@@ -1,6 +1,7 @@
 ---
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
+import fontUrl from '../assets/fonts/ABCAreal-Regular.woff2?url';
 import PlaceList from '../components/PlaceList.astro';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
@@ -28,6 +29,7 @@ const mapData = JSON.stringify(toGeoJSON(places)).replace(/</g, '\\u003c');
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title ? `${title} – places` : 'places'}</title>

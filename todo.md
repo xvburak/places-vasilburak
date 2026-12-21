@@ -9,6 +9,7 @@
 - **Quick add from phone:** an iOS Shortcut commits a new visit (and a new place if needed) straight to GitHub through its REST API.
 - **Frontend:** vanilla TS inside Astro. Add no UI framework unless it clearly helps.
 - **Design reference:** `design/mockup.png`. A floating white panel sits on the left over a muted, light map.
+  - **Colours differ from the mockup on purpose:** black, greys and white with one yellow accent for the header and whatever is active. The palette is at the top of `src/styles/global.css`, and the map pins read it too.
   - **List view:** light-blue header ("places i've been and would go back to."), then a search box, then a striped list of places with the visit count on the right (`3×`). The active row is salmon/red.
   - **Detail view:** "← all places", a large title, then `lat, lng • category` in small grey, then visits newest first. Each visit shows a small grey date (`21. 10. 2024`) with the note text inline, and photos.
   - **Map:** green clusters with counts, green dots for single places, a red dot for the selected place. The base style is Mapbox Studio "Monochrome" (light), kept greyscale with its labels. This is deliberate: ignore the beige/green/blue map colours in the mockup.
@@ -82,7 +83,7 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 
 ## Phase 4 — Panel and routing
 - [x] **List view:** header, search, rows of `title … N×` with stripes and the salmon active row.
-- [x] Hovering a row highlights its marker, and hovering a marker highlights its row.
+- [x] Hovering a row highlights its marker, and hovering a marker shows its name on the map.
 - [x] **Detail view:** back link, title, meta line, visits (date + note + photos).
 - [x] Generate a static page per place at `src/pages/[slug].astro`, rendered with the detail panel open. This gives shareable URLs and works without JS.
 - [x] Inside the app, intercept clicks and switch views client-side with the History API (no full reload, map stays alive). Back/forward must work. Fetch detail HTML from the static page, or embed the detail data; choose one.
@@ -92,8 +93,8 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 
 ## Phase 5 — Deploy
 - [ ] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
-- [ ] Set up DNS: a CNAME for `places.vasilburak.com` pointing to the Pages project, then add it as a custom domain in Pages.
-- [ ] Restrict the Mapbox prod token to `places.vasilburak.com` and `*.pages.dev`.
+- [ ] Add `places.vasilburak.com` as a custom domain in Pages **first**, then add the CNAME to `<project>.pages.dev` at GoDaddy (the other way round gives a 522 error).
+- [ ] Create a separate Mapbox prod token restricted to `places.vasilburak.com` and `<project>.pages.dev` (no wildcards; subdomains are included automatically, and the default token can't be restricted).
 - [ ] Confirm a commit → build → live loop takes about a minute.
 
 ## Phase 6 — Sveltia CMS at /admin
