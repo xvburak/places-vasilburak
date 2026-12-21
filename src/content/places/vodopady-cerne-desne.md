@@ -1,7 +1,6 @@
 ---
 title: "vodopády černé desné"
-lat: 50.77387
-lng: 15.32091
+location: '{"type":"Point","coordinates":[15.32091,50.77387]}'
 category: other
 address: "Desná"
 note: ""

@@ -1,7 +1,6 @@
 ---
 title: sweet city
-lat: 50.77722
-lng: 15.0611
+location: '{"type":"Point","coordinates":[15.0611,50.77722]}'
 category: café
 address: "Ruprechtická 365/55, Liberec"
 note: ""

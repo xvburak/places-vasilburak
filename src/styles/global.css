@@ -1,6 +1,7 @@
+/* Not in the repo: see scripts/fetch-fonts.mjs. */
 @font-face {
 	font-family: 'ABC Areal';
-	src: url('../assets/fonts/ABCAreal-Regular.woff2') format('woff2');
+	src: url('/fonts/ABCAreal-Regular.woff2') format('woff2');
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
@@ -8,7 +9,7 @@
 
 @font-face {
 	font-family: 'ABC Areal';
-	src: url('../assets/fonts/ABCAreal-RegularItalic.woff2') format('woff2');
+	src: url('/fonts/ABCAreal-RegularItalic.woff2') format('woff2');
 	font-weight: 400;
 	font-style: italic;
 	font-display: swap;
@@ -16,7 +17,7 @@
 
 @font-face {
 	font-family: 'ABC Areal';
-	src: url('../assets/fonts/ABCAreal-Bold.woff2') format('woff2');
+	src: url('/fonts/ABCAreal-Bold.woff2') format('woff2');
 	font-weight: 700;
 	font-style: normal;
 	font-display: swap;
@@ -115,6 +116,55 @@ body {
 	height: 16px;
 	border-radius: 50%;
 	background: var(--you);
+}
+
+/* Button that goes there */
+
+#locate {
+	position: fixed;
+	right: var(--gap);
+	bottom: var(--gap);
+}
+
+/* Not needed while a place is selected. */
+:is([data-view='card'], [data-view='detail']) #locate {
+	display: none;
+}
+
+#locate button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--paper);
+	box-shadow: var(--shadow);
+	color: var(--ink);
+	cursor: pointer;
+}
+
+#locate button:disabled {
+	color: var(--grey);
+	cursor: progress;
+}
+
+#locate button:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -2px;
+}
+
+#locate span:not(:empty) {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 8px);
+	padding: 8px 11px;
+	border-radius: var(--radius);
+	background: var(--paper);
+	box-shadow: var(--shadow);
+	font-size: 14px;
+	white-space: nowrap;
 }
 
 /* Name shown when hovering a dot */
@@ -406,11 +456,6 @@ body {
 	.mobile-only {
 		display: none !important;
 	}
-
-	/* The logo would sit under the panel. */
-	#map .mapboxgl-ctrl-bottom-left {
-		left: calc(376px + var(--gap));
-	}
 }
 
 @media (max-width: 700px) {
@@ -442,8 +487,8 @@ body {
 		padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
 	}
 
-	/* The filter is a sheet over the dimmed map. It sits inside the panel, which is hidden then. */
-	#filter {
+	/* From the map, the filter is a sheet over it. It sits inside the panel, which is hidden then. */
+	[data-view='filter'] #filter {
 		position: fixed;
 		right: 0;
 		bottom: 0;
@@ -457,13 +502,30 @@ body {
 		background: var(--paper);
 	}
 
+	/* In the list it's a single row to swipe through. */
+	[data-view='list'] #filter {
+		padding: 10px 16px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	[data-view='list'] #categories {
+		flex-wrap: nowrap;
+		width: max-content;
+	}
+
+	[data-view='list'] .actions {
+		display: none;
+	}
+
 	#scrim {
 		position: fixed;
 		inset: 0;
 		background: rgb(0 0 0 / 0.5);
 	}
 
-	html:not([data-view='filter']) :is(#filter, #scrim) {
+	html:not([data-view='filter']) #scrim,
+	html:not([data-view='filter'], [data-view='list']) #filter {
 		display: none;
 	}
 
@@ -638,9 +700,26 @@ body {
 		outline-offset: -2px;
 	}
 
-	/* Keep the Mapbox logo and attribution, which must stay visible, above the bar and card. */
-	#map .mapboxgl-ctrl-bottom-left,
-	#map .mapboxgl-ctrl-bottom-right {
-		bottom: calc(84px + env(safe-area-inset-bottom));
+	/* Next to the list button. */
+	#bar {
+		right: calc(var(--gap) + 52px + 8px);
+	}
+
+	#locate {
+		bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+	}
+
+	#locate button {
+		width: 52px;
+		height: 52px;
+	}
+
+	#map .mapboxgl-ctrl-top-right {
+		top: env(safe-area-inset-top);
+	}
+
+	/* The Mapbox logo and attribution must stay visible, so they make room for the filter tag. */
+	body:has(#clear-filter:not([hidden])) #map .mapboxgl-ctrl-top-right {
+		top: calc(48px + env(safe-area-inset-top));
 	}
 }

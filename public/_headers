@@ -4,3 +4,10 @@
 
 /places.geojson
   Content-Type: application/geo+json
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/admin/*
+  X-Robots-Tag: noindex
+  X-Frame-Options: DENY

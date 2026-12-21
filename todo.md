@@ -25,8 +25,8 @@ src/content/
   places/
     sauna-na-lodi.md        # frontmatter only
   visits/
-    2024-10-21-sauna-na-lodi.md
-    2024-10-21-sauna-na-lodi/   # photos for that visit
+    2024-10-21-sauna-na-lodi/
+      index.md
       01.jpg
       02.jpg
 ```
@@ -34,19 +34,18 @@ src/content/
 `places/*.md` frontmatter:
 ```yaml
 title: sauna na lodi
-lat: 50.0712
-lng: 14.4135
+location: '{"type":"Point","coordinates":[14.4135,50.0712]}'  # GeoJSON as text, longitude first; what the CMS map field saves
 category: sauna          # one of the fixed list
 address: ""              # optional
 note: ""                 # optional, short description of the place itself
 ```
 
-`visits/*.md` frontmatter and body:
+`visits/*/index.md` frontmatter and body:
 ```yaml
 place: sauna-na-lodi     # reference to places/<slug>
 date: 2024-10-21
 photos:
-  - ./2024-10-21-sauna-na-lodi/01.jpg
+  - ./01.jpg
 ---
 note text in markdown
 ```
@@ -94,20 +93,23 @@ Derived at build time: visit count, last visit date, cover photo (the newest vis
 - [ ] Optional: sort by A–Z, most visits or last visit.
 
 ## Phase 5 — Deploy
-- [ ] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
+- [x] Connect the repo to Cloudflare Pages: build command `npm run build`, output `dist`, env vars `PUBLIC_MAPBOX_TOKEN` and `PUBLIC_MAPBOX_STYLE` (the build fails without them).
 - [ ] Add `places.vasilburak.com` as a custom domain in Pages **first**, then add the CNAME to `<project>.pages.dev` at GoDaddy (the other way round gives a 522 error).
 - [ ] Create a separate Mapbox prod token restricted to `places.vasilburak.com` and `<project>.pages.dev` (no wildcards; subdomains are included automatically, and the default token can't be restricted).
 - [ ] Confirm a commit → build → live loop takes about a minute.
 
 ## Phase 6 — Sveltia CMS at /admin
-- [ ] Add `public/admin/index.html` (loads Sveltia from its CDN) and `public/admin/config.yml`.
-- [ ] Set the backend to `github`, pointing at this repo and branch `main`.
-- [ ] Set up auth: either a GitHub OAuth app plus Sveltia's auth worker on Cloudflare Workers, or sign in with a personal access token if the current Sveltia version supports it. Check its docs and choose the simpler option.
-- [ ] Write the collections:
-  - [ ] `places`: folder `src/content/places`, fields title, lat, lng (or a map widget if Sveltia supports one; verify), category (select), address, note.
-  - [ ] `visits`: folder `src/content/visits`, filename `{{year}}-{{month}}-{{day}}-{{place}}`, fields place (relation → places), date (defaults to today), photos (list of images, stored next to the entry), body (markdown).
-- [ ] Turn on Sveltia's image optimisation (resize and convert on upload) so 5 MB phone photos never land in git.
+- [x] `public/admin/index.html` loads a fixed version of Sveltia with an integrity hash. `src/pages/admin/config.json.ts` generates its configuration.
+- [x] Backend `github`, this repo, branch `main`. Sign in with a personal access token, so no login server is needed.
+- [x] Collections `places` (with a map picker) and `visits` (photos next to the entry), matching `src/content.config.ts`.
+- [x] Photos are resized to 2000px and converted to WebP on upload, which also drops their GPS data.
+- [ ] Create a fine-grained GitHub token for this repo only (contents: read and write) and sign in at `/admin`.
 - [ ] Test on the phone: add a place, add a visit with 3 photos from the camera roll, and confirm it appears on the live site.
+
+## Going public
+- [x] Take the ABC Areal files out of the repo; `scripts/fetch-fonts.mjs` downloads them during the build.
+- [ ] Put the font files in a private repo and set `FONTS_REPO` and `FONTS_TOKEN` in Cloudflare.
+- [ ] Remove the font files from the git history, then make the repo public.
 
 ## Phase 7 — iOS Shortcut "add visit here"
 - [ ] Create a fine-grained GitHub token scoped to **this repo only**, with permission **contents: read & write**. It lives inside the Shortcut, so keep the scope minimal.

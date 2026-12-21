@@ -42,7 +42,10 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 		zoom: 11,
 		dragRotate: false,
 		pitchWithRotate: false,
+		logoPosition: 'top-right',
+		attributionControl: false,
 	});
+	map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'top-right');
 	map.touchZoomRotate.disableRotation();
 
 	const label = new mapboxgl.Popup({
@@ -188,6 +191,39 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 		map.on('mouseleave', 'dots', () => hover(null));
 	});
 
+	let visitor: mapboxgl.Marker | null = null;
+
+	/** Looks up the visitor's location and marks it with a dot. */
+	async function findVisitor() {
+		const { coords } = await new Promise<GeolocationPosition>((resolve, reject) => {
+			if (!navigator.geolocation) return reject(new Error('Geolocation is not supported'));
+			navigator.geolocation.getCurrentPosition(resolve, reject, {
+				maximumAge: 60_000,
+				timeout: 10_000,
+			});
+		});
+		const here = new mapboxgl.LngLat(coords.longitude, coords.latitude);
+		visitor ??= createVisitorMarker();
+		visitor.setLngLat(here).addTo(map);
+		return here;
+	}
+
+	function createVisitorMarker() {
+		const element = document.createElement('div');
+		element.className = 'you-are-here';
+		const marker = new mapboxgl.Marker({ element });
+		element.addEventListener('mouseenter', () => {
+			// A place under the dot keeps its own name.
+			if (isMobile() || hovered) return;
+			label.setLngLat(marker.getLngLat()).setText('you are here').addTo(map);
+			label.addClassName('you');
+		});
+		element.addEventListener('mouseleave', () => {
+			if (!hovered) label.remove();
+		});
+		return marker;
+	}
+
 	return {
 		/**
 		 * Marks a place active. `fly` zooms in on it, `reveal` only moves the map if the pin is
@@ -203,44 +239,29 @@ export function createMap({ data, onSelect, onBackground }: MapOptions) {
 			else revealSelected();
 		},
 		/**
-		 * Asks for the visitor's location, marks it and centres on it, with the nearest place in view. If they decline or are far
-		 * from every place, the map keeps showing all places.
+		 * On load: asks for the visitor's location, marks it and centres on it, with the nearest place
+		 * in view. If they decline or are far from every place, the map keeps showing all places.
 		 */
-		locate() {
-			navigator.geolocation?.getCurrentPosition(
-				({ coords }) => {
-					const here = new mapboxgl.LngLat(coords.longitude, coords.latitude);
-					const element = document.createElement('div');
-					element.className = 'you-are-here';
-					new mapboxgl.Marker({ element }).setLngLat(here).addTo(map);
-					element.addEventListener('mouseenter', () => {
-						// A place under the dot keeps its own name.
-						if (isMobile() || hovered) return;
-						label.setLngLat(here).setText('you are here').addTo(map);
-						label.addClassName('you');
-					});
-					element.addEventListener('mouseleave', () => {
-						if (!hovered) label.remove();
-					});
+		async locate() {
+			const here = await findVisitor().catch(() => null);
+			const isFiltered = visible.features.length < data.features.length;
+			if (!here || touched || selected || isFiltered) return;
 
-					const isFiltered = visible.features.length < data.features.length;
-					if (touched || selected || isFiltered) return;
+			const [nearest] = data.features
+				.map((f) => mapboxgl.LngLat.convert(f.geometry.coordinates))
+				.sort((a, b) => here.distanceTo(a) - here.distanceTo(b));
+			if (!nearest || here.distanceTo(nearest) > NEARBY) return;
 
-					const [nearest] = data.features
-						.map((f) => mapboxgl.LngLat.convert(f.geometry.coordinates))
-						.sort((a, b) => here.distanceTo(a) - here.distanceTo(b));
-					if (!nearest || here.distanceTo(nearest) > NEARBY) return;
-
-					// Mirroring the nearest place keeps the visitor in the centre and that place in view.
-					const mirrored = new mapboxgl.LngLat(
-						2 * here.lng - nearest.lng,
-						2 * here.lat - nearest.lat,
-					);
-					fitTo([nearest, mirrored], 800);
-				},
-				() => {},
-				{ maximumAge: 5 * 60_000, timeout: 10_000 },
-			);
+			// Mirroring the nearest place keeps the visitor in the centre and that place in view.
+			const mirrored = new mapboxgl.LngLat(2 * here.lng - nearest.lng, 2 * here.lat - nearest.lat);
+			fitTo([nearest, mirrored], 800);
+		},
+		/** Goes to the visitor's location, wherever it is. Rejects if it isn't available. */
+		async goToVisitor() {
+			const here = await findVisitor();
+			// A location still being looked up on load shouldn't move the map again.
+			touched = true;
+			map.flyTo({ center: here, zoom: Math.max(map.getZoom(), PLACE_ZOOM) });
 		},
 		/** Marks a place active without moving the map. */
 		highlight(slug: string | null) {

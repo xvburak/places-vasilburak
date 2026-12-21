@@ -1,7 +1,6 @@
 ---
 title: černá nisa přehrada
-lat: 50.82017
-lng: 15.13635
+location: '{"type":"Point","coordinates":[15.13635,50.82017]}'
 category: other
 address: "Bedřichov"
 note: ""

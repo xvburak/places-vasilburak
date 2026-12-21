@@ -1,7 +1,6 @@
 ---
 title: bistro široká
-lat: 50.76815
-lng: 15.05434
+location: '{"type":"Point","coordinates":[15.05434,50.76815]}'
 category: restaurant
 address: "Široká, Liberec"
 note: ""

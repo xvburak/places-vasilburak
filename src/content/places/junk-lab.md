@@ -1,7 +1,6 @@
 ---
 title: junk.lab
-lat: 50.76808
-lng: 15.05446
+location: '{"type":"Point","coordinates":[15.05446,50.76808]}'
 category: restaurant
 address: "Široká 164/14, Liberec"
 note: ""

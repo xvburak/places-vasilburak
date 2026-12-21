@@ -1,7 +1,6 @@
 ---
 title: mikyna
-lat: 50.77173
-lng: 15.06335
+location: '{"type":"Point","coordinates":[15.06335,50.77173]}'
 category: café
 address: "5. května 62/46, Liberec"
 note: ""

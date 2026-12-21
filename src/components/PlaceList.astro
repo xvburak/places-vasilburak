@@ -16,7 +16,7 @@ const categories = CATEGORIES.filter((category) => used.has(category));
 
 <section id="list" class="view" aria-label="all places" hidden={hidden}>
 	<input id="search" type="search" placeholder="search…" aria-label="search places" autocomplete="off" enterkeyhint="search" />
-	{/* Part of the panel on desktop; a sheet over the map on phones. */}
+	{/* Part of the list; on phones also a sheet over the map. */}
 	<div id="filter">
 		<fieldset id="categories">
 			<legend>filter by category</legend>

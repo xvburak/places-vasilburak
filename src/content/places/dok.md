@@ -1,7 +1,6 @@
 ---
 title: dok
-lat: 50.75981
-lng: 15.04813
+location: '{"type":"Point","coordinates":[15.04813,50.75981]}'
 category: café
 address: "Nákladní 431, Liberec"
 note: ""

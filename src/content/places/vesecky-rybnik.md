@@ -1,7 +1,6 @@
 ---
 title: "vesecký rybník"
-lat: 50.73115
-lng: 15.07944
+location: '{"type":"Point","coordinates":[15.07944,50.73115]}'
 category: other
 address: "Vesec, Liberec"
 note: ""

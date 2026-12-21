@@ -219,6 +219,10 @@ async function show(state: State, camera?: GoOptions['camera']) {
 	}
 
 	rowList.scrollTop = listScroll;
+	// On phones the categories are one long row.
+	if (view === 'list') {
+		filter.querySelector(':checked + span')!.scrollIntoView({ block: 'nearest', inline: 'center' });
+	}
 	if (!isMobile() && before.view === 'detail') {
 		const row = rows.get(before.slug!);
 		row?.focus({ preventScroll: true });
@@ -253,7 +257,7 @@ if (current.view === 'detail') {
 	// Restore the list or card after a reload.
 	void show(current);
 } else {
-	map.locate();
+	void map.locate();
 }
 
 /** False for clicks that should be left to the browser, such as opening a new tab. */
@@ -302,6 +306,30 @@ confirm.addEventListener('click', () => {
 });
 search.addEventListener('keydown', (e) => {
 	if (e.key === 'Enter' && isMobile() && matchCount > 0) closeList();
+});
+
+// --- My location ---
+
+const locateButton = document.querySelector<HTMLButtonElement>('#locate button')!;
+const locateStatus = document.querySelector<HTMLElement>('#locate [role=status]')!;
+let statusTimer = 0;
+
+function setLocateStatus(text: string) {
+	clearTimeout(statusTimer);
+	locateStatus.textContent = text;
+	if (text) statusTimer = window.setTimeout(() => setLocateStatus(''), 4000);
+}
+
+locateButton.addEventListener('click', async () => {
+	setLocateStatus('');
+	locateButton.disabled = true;
+	try {
+		await map.goToVisitor();
+	} catch (error) {
+		const isBlocked = error instanceof GeolocationPositionError && error.code === error.PERMISSION_DENIED;
+		setLocateStatus(isBlocked ? 'location is turned off for this site' : "can't find your location");
+	}
+	locateButton.disabled = false;
 });
 
 window.addEventListener('popstate', () => void show(stateFromHistory()));

@@ -1,7 +1,6 @@
 ---
 title: prezidentská chata
-lat: 50.79485
-lng: 15.16346
+location: '{"type":"Point","coordinates":[15.16346,50.79485]}'
 category: restaurant
 address: "Hrabětice, Janov nad Nisou"
 note: ""

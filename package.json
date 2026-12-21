@@ -1,5 +1,6 @@
 {
   "name": "places",
+  "private": true,
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -7,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/fetch-fonts.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

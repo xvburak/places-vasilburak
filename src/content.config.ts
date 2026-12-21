@@ -3,20 +3,39 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORIES } from './lib/categories';
 
+/** A GeoJSON point as text, which is how the map field at /admin stores it. Longitude comes first. */
+const location = z.string().transform((value, ctx) => {
+	try {
+		const point = z
+			.object({
+				type: z.literal('Point'),
+				coordinates: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
+			})
+			.parse(JSON.parse(value));
+		const [lng, lat] = point.coordinates;
+		return { lat, lng };
+	} catch {
+		ctx.addIssue({
+			code: 'custom',
+			message: 'location must look like {"type":"Point","coordinates":[lng,lat]}',
+		});
+		return z.NEVER;
+	}
+});
+
 const places = defineCollection({
 	loader: glob({ pattern: '*.md', base: './src/content/places' }),
 	schema: z.object({
 		title: z.string().min(1),
-		lat: z.number().min(-90).max(90),
-		lng: z.number().min(-180).max(180),
+		location,
 		category: z.enum(CATEGORIES),
 		address: z.string().default(''),
 		note: z.string().default(''),
-	}),
+	}).transform(({ location, ...place }) => ({ ...place, ...location })),
 });
 
 const visits = defineCollection({
-	loader: glob({ pattern: '*.md', base: './src/content/visits' }),
+	loader: glob({ pattern: '*/index.md', base: './src/content/visits' }),
 	schema: ({ image }) =>
 		z.object({
 			place: reference('places'),
