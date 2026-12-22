@@ -117,5 +117,7 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 		<script>
 			import '../scripts/app';
 		</script>
+		{/* Visitor statistics. Counts the first page; scripts/app.ts counts places opened after that. Skips localhost. */}
+		<script is:inline data-goatcounter="https://places.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 	</body>
 </html>

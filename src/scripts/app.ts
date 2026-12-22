@@ -173,6 +173,19 @@ async function loadPage(slug: string): Promise<Page> {
 	return page;
 }
 
+declare global {
+	interface Window {
+		/** Missing while the script loads, or if it's blocked. */
+		goatcounter?: { count?: (view: { path: string; title: string; referrer: string }) => void };
+	}
+}
+
+/** Places open without a page load, so GoatCounter doesn't notice them by itself. */
+function countView(path: string, title: string) {
+	// Where the visitor came from is already counted with the first page.
+	window.goatcounter?.count?.({ path, title, referrer: '' });
+}
+
 interface GoOptions {
 	replace?: boolean;
 	camera?: 'fly' | 'reveal' | 'stay';
@@ -214,6 +227,7 @@ async function show(state: State, camera?: GoOptions['camera']) {
 		delete root.dataset.loading;
 		document.title = page.title;
 		detail.innerHTML = page.html;
+		countView(`/${slug}`, page.title);
 	} else {
 		document.title = SITE_NAME;
 	}
