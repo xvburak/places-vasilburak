@@ -7,8 +7,9 @@ export type Visit = CollectionEntry<'visits'>;
 
 export interface Place {
 	slug: string;
-	data: Omit<CollectionEntry<'places'>['data'], 'category'>;
-	category: Category;
+	data: Omit<CollectionEntry<'places'>['data'], 'categories'>;
+	/** At least one, the main one first. */
+	categories: Category[];
 	/** Newest first. */
 	visits: Visit[];
 	count: number;
@@ -26,13 +27,16 @@ export async function getPlaces(): Promise<Place[]> {
 	]);
 
 	const categoryBySlug = new Map(categories.map((category) => [category.slug, category]));
-	function categoryOf({ id, data }: CollectionEntry<'places'>): Category {
-		// Also accept the name itself, such as `café` for `cafe`.
-		const category = categoryBySlug.get(data.category) ?? categoryBySlug.get(slugify(data.category));
-		if (category) return category;
-		throw new Error(
-			`places/${id}.md has the category "${data.category}", which isn't in src/content/categories.`,
-		);
+	function categoriesOf({ id, data }: CollectionEntry<'places'>): Category[] {
+		const own = data.categories.map((name) => {
+			// Also accept the name itself, such as `café` for `cafe`.
+			const category = categoryBySlug.get(name) ?? categoryBySlug.get(slugify(name));
+			if (category) return category;
+			throw new Error(
+				`places/${id}.md has the category "${name}", which isn't in src/content/categories.`,
+			);
+		});
+		return [...new Set(own)];
 	}
 
 	const visitsByPlace = new Map<string, Visit[]>(places.map((place) => [place.id, []]));
@@ -59,7 +63,7 @@ export async function getPlaces(): Promise<Place[]> {
 			return {
 				slug: place.id,
 				data: place.data,
-				category: categoryOf(place),
+				categories: categoriesOf(place),
 				visits: own,
 				count: own.length,
 				lastVisit: own[0]?.data.date,

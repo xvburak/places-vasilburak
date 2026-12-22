@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { title, lat, lng, note } = Astro.props.place.data;
-const category = Astro.props.place.category.title;
+const categories = Astro.props.place.categories.map((category) => category.title).join(', ');
 
 const visits = await Promise.all(
 	Astro.props.place.visits.map(async (visit) => ({
@@ -30,7 +30,7 @@ const visits = await Promise.all(
 <header class="place">
 	<div>
 		<h1 tabindex="-1">{title}</h1>
-		<p class="meta">{category} • {lat.toFixed(4)}, {lng.toFixed(4)}</p>
+		<p class="meta">{categories} • {lat.toFixed(4)}, {lng.toFixed(4)}</p>
 	</div>
 	<a class="close" href="/" aria-label="close"><Icon name="close" /></a>
 </header>

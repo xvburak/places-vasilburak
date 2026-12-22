@@ -33,8 +33,8 @@ const places = defineCollection({
 	schema: z.object({
 		title: z.string().min(1),
 		location,
-		/** File name of the category. Checked in src/lib/places.ts. */
-		category: z.string(),
+		/** File names of the categories, the main one first. Checked in src/lib/places.ts. */
+		categories: z.array(z.string()).min(1),
 		address: z.string().default(''),
 		note: z.string().default(''),
 	}).transform(({ location, ...place }) => ({ ...place, ...location })),

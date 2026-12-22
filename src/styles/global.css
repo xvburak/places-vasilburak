@@ -781,8 +781,11 @@ body {
 
 	#card .meta {
 		grid-row: 2;
+		overflow: hidden;
 		color: var(--grey);
 		font-size: 14px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	#card a .icon {

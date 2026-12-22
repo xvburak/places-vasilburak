@@ -73,8 +73,8 @@ const config = {
 			label_singular: 'Place',
 			folder: 'src/content/places',
 			create: true,
-			sortable_fields: { fields: ['title', 'category'], default: { field: 'title' } },
-			view_groups: [{ label: 'Category', field: 'category' }],
+			sortable_fields: { fields: ['title', 'categories'], default: { field: 'title' } },
+			view_groups: [{ label: 'Category', field: 'categories' }],
 			fields: [
 				{ name: 'title', label: 'Name' },
 				{
@@ -86,10 +86,12 @@ const config = {
 					zoom: 11,
 				},
 				{
-					name: 'category',
-					label: 'Category',
+					name: 'categories',
+					label: 'Categories',
+					hint: 'One or more. They are shown in this order.',
 					widget: 'relation',
 					collection: 'categories',
+					multiple: true,
 					value_field: '{{slug}}',
 					display_fields: ['title'],
 					search_fields: ['title'],

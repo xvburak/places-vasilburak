@@ -1,6 +1,6 @@
 # places
 
-A personal map of places I've been and would go back to. Each place has a location, a category and a list of visits with a date, a note and up to three photos.
+A personal map of places I've been and would go back to. Each place has a location, one or more categories and a list of visits with a date, a note and up to three photos.
 
 Live at [places.vasilburak.com](https://places.vasilburak.com).
 
@@ -48,7 +48,9 @@ src/content/visits/2024-10-21-dok/01.jpg
 # places/dok.md
 title: dok
 location: '{"type":"Point","coordinates":[15.04813,50.75981]}' # longitude first
-category: cafe # file name of the category, in src/content/categories
+categories: # file names from src/content/categories, the main one first
+  - cafe
+  - to-work
 address: Nákladní 431, Liberec
 note: ''
 ```

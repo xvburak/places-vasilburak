@@ -9,7 +9,7 @@ interface Props {
 
 const { places, hidden } = Astro.props;
 
-const used = new Set(places.map((place) => place.category.slug));
+const used = new Set(places.flatMap((place) => place.categories.map((category) => category.slug)));
 const categories = (await getCategories())
 	.filter((category) => used.has(category.slug))
 	.map((category) => category.title);

@@ -64,7 +64,7 @@ rowList.addEventListener('focusout', () => highlight(null));
 const places = new Map(
 	data.features.map(({ properties: p }) => [
 		p.slug,
-		{ category: p.category as string, text: fold(`${p.title} ${p.category}`) },
+		{ categories: p.categories, text: fold(`${p.title} ${p.category}`) },
 	]),
 );
 let matchCount = places.size;
@@ -83,9 +83,9 @@ function applyFilter() {
 	allBox!.checked = picked.length === 0;
 	const matches = new Set<string>();
 	for (const [slug, row] of rows) {
-		const { category, text } = places.get(slug)!;
+		const { categories, text } = places.get(slug)!;
 		const isMatch =
-			(picked.length === 0 || picked.includes(category)) && words.every((word) => text.includes(word));
+			(picked.length === 0 || categories.some((category) => picked.includes(category))) && words.every((word) => text.includes(word));
 		row.parentElement!.hidden = !isMatch;
 		if (isMatch) matches.add(slug);
 	}

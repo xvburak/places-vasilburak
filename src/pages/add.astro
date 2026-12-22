@@ -49,10 +49,10 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 						<label for="title">name</label>
 						<input id="title" required autocomplete="off" />
 						<fieldset>
-							<legend>category</legend>
+							<legend>category <small>one or more</small></legend>
 							<div id="chips">
 								{categories.map(({ slug, title }) => (
-									<label><input type="radio" name="category" value={slug} required /><span>{title}</span></label>
+									<label><input type="checkbox" name="category" value={slug} /><span>{title}</span></label>
 								))}
 							</div>
 						</fieldset>
@@ -161,7 +161,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 	}
 
 	/* 16px stops phones from zooming in on focus. */
-	input:not([type='radio'], [type='file']),
+	input:not([type='radio'], [type='checkbox'], [type='file']),
 	textarea {
 		display: block;
 		width: 100%;
@@ -229,7 +229,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 		cursor: pointer;
 	}
 
-	:is(#options label, #chips label, div):has(> :focus-visible:is([type='radio'], [type='file'])),
+	:is(#options label, #chips label, div):has(> :focus-visible:is([type='radio'], [type='checkbox'], [type='file'])),
 	:is(button, input, textarea, a):focus-visible {
 		outline: 1px solid var(--grey);
 		outline-offset: -1px;

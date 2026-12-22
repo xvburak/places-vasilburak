@@ -12,10 +12,10 @@ export const getStaticPaths = (async () =>
 
 const { place } = Astro.props;
 const { note, address } = place.data;
-const { category } = place;
+const categories = place.categories.filter(({ slug }) => slug !== 'other').map(({ title }) => title);
 // With neither a note nor an address, the layout's general description is used.
 const description =
-	note || [category.slug === 'other' ? '' : category.title, address].filter(Boolean).join(', ') || undefined;
+	note || [...categories, address].filter(Boolean).join(', ') || undefined;
 ---
 
 <Layout

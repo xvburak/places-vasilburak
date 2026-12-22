@@ -153,6 +153,15 @@ options.addEventListener('change', (e) => {
 	void openMap();
 });
 
+// Checkboxes can't be required as a group, so the first one speaks for all of them.
+const categoryBoxes = newPlace.querySelectorAll<HTMLInputElement>('[name=category]');
+function checkCategories() {
+	const isPicked = [...categoryBoxes].some((box) => box.checked);
+	categoryBoxes[0]!.setCustomValidity(isPicked ? '' : 'pick at least one category');
+}
+newPlace.addEventListener('change', checkCategories);
+checkCategories();
+
 function distance(a: LngLat, b: LngLat) {
 	const rad = Math.PI / 180;
 	const h =
@@ -256,11 +265,11 @@ class FormError extends Error {}
 
 form.addEventListener('submit', async (e) => {
 	e.preventDefault();
-	const category = new FormData(form).get('category') as string | null;
+	const categories = new FormData(form).getAll('category') as string[];
 	fields.disabled = true;
 	status.textContent = 'saving…';
 	try {
-		const slug = await save(category);
+		const slug = await save(categories);
 		done.querySelector('a')!.href = `/${slug}`;
 		done.hidden = false;
 		form.hidden = true;
@@ -275,7 +284,7 @@ form.addEventListener('submit', async (e) => {
 	fields.disabled = false;
 });
 
-async function save(category: string | null): Promise<string> {
+async function save(categories: string[]): Promise<string> {
 	const github = createGitHub(localStorage.getItem(TOKEN_KEY) ?? '');
 	const files: NewFile[] = [];
 	let slug = selected;
@@ -298,7 +307,8 @@ async function save(category: string | null): Promise<string> {
 				'---',
 				`title: ${JSON.stringify(name)}`,
 				`location: '${JSON.stringify(point)}'`,
-				`category: ${category}`,
+				'categories:',
+				...categories.map((category) => `  - ${category}`),
 				'---',
 				'',
 			].join('\n'),
