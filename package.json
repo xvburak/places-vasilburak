@@ -13,6 +13,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@lucide/astro": "^1.95.0",
     "astro": "^7.5.2",
     "mapbox-gl": "^3.37.1"
   },

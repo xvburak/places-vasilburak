@@ -1,19 +1,30 @@
 ---
-// One set: 20px grid, 1.5px lines, square ends. The colour follows the text.
-// The search field draws its own copies in global.css, since an input can't contain an SVG.
-const PATHS = {
-	left: 'M17 10H3.5M9 4l-6 6 6 6',
-	right: 'M3 10h13.5M11 4l6 6-6 6',
-	more: 'M11 4.5l5.5 5.5-5.5 5.5',
-	close: 'M4.5 4.5l11 11M15.5 4.5l-11 11',
-	info: 'M10 4v2M10 8.5V16',
-	locate: 'M10 5a5 5 0 1 0 0 10a5 5 0 1 0 0-10M10 1.5V5M10 15v3.5M1.5 10H5M15 10h3.5',
-	list: 'M2.5 7h15M2.5 13h15',
+// Lucide icons, 20px with 1.5px lines. The colour follows the text.
+// global.css and add.astro have copies of `search` and `x`, for places that can't contain an SVG.
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Info from '@lucide/astro/icons/info';
+import List from '@lucide/astro/icons/list';
+import Locate from '@lucide/astro/icons/locate';
+import X from '@lucide/astro/icons/x';
+
+const ICONS = {
+	left: ArrowLeft,
+	right: ArrowRight,
+	more: ChevronRight,
+	close: X,
+	info: Info,
+	locate: Locate,
+	list: List,
 };
 
 interface Props {
-	name: keyof typeof PATHS;
+	name: keyof typeof ICONS;
 }
+
+const Lucide = ICONS[Astro.props.name];
 ---
 
-<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d={PATHS[Astro.props.name]}></path></svg>
+{/* Drawn on a 24px grid, so 1.8 comes out as 1.5px. */}
+<Lucide class="icon" size={20} stroke-width={1.8} aria-hidden="true" />

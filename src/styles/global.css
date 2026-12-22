@@ -6,10 +6,11 @@
 	--you: #4db8ff;
 	--paper: #fff;
 	--stripe: #f3f3f3;
+	--hover: #ebebeb;
 	--line: #dcdcdc;
 	--grey: #6b6b6b;
 
-	--font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	--font: var(--font-inter);
 	--gap: 16px;
 	--shadow: 0 1px 12px rgb(0 0 0 / 0.14);
 	--radius: 3px;
@@ -82,9 +83,6 @@ body {
 	display: block;
 	width: 20px;
 	height: 20px;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.5;
 }
 
 #map {
@@ -258,7 +256,7 @@ body {
 	border-bottom: 1px solid var(--line);
 	border-radius: 0;
 	background: var(--paper)
-		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b6b6b' stroke-width='1.5'%3E%3Cpath d='M8.5 3a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11M12.5 12.5L17 17'/%3E%3C/svg%3E")
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 21l-4.34-4.34M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0'/%3E%3C/svg%3E")
 		no-repeat 14px 50% / 20px;
 	color: inherit;
 	font: inherit;
@@ -274,7 +272,7 @@ body {
 #search::-webkit-search-cancel-button {
 	width: 20px;
 	height: 20px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23111' stroke-width='1.5'%3E%3Cpath d='M4.5 4.5l11 11M15.5 4.5l-11 11'/%3E%3C/svg%3E");
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E");
 	cursor: pointer;
 	appearance: none;
 }
@@ -552,6 +550,31 @@ body {
 	top: env(safe-area-inset-top);
 	right: 0;
 	height: 81px;
+}
+
+/* Only with a mouse. On touch screens a hover would stick after the tap. */
+
+@media (hover: hover) and (pointer: fine) {
+	:is(#controls button, #info button, #categories span, .close, #lightbox button, #no-results button) {
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+
+	#controls button:not(:disabled):hover,
+	#info button:hover,
+	#categories :not(:checked) + span:hover,
+	.close:hover {
+		background-color: var(--hover);
+	}
+
+	#lightbox button:hover {
+		background-color: rgb(255 255 255 / 0.12);
+	}
+
+	#no-results button:hover {
+		color: var(--grey);
+	}
 }
 
 /* Phones: the map is home, and everything else opens over it. See scripts/app.ts for the views. */

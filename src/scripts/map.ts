@@ -337,7 +337,7 @@ function addLayers(map: mapboxgl.Map, data: PlaceFeatureCollection) {
 			'icon-allow-overlap': true,
 			'text-allow-overlap': true,
 			'text-field': ['get', 'point_count_abbreviated'],
-			'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'],
+			'text-font': ['Inter Medium', 'Arial Unicode MS Regular'],
 			'text-size': 13,
 		},
 		paint: { 'text-color': color('--paper') },

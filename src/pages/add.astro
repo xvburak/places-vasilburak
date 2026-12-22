@@ -1,5 +1,6 @@
 ---
 // Quick form for adding a visit from a phone. Saves straight to GitHub, like the editor at /admin.
+import { Font } from 'astro:assets';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../styles/global.css';
 import { getCategories } from '../lib/categories';
@@ -23,6 +24,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="apple-touch-icon" href="/add-icon.png" />
 		<link rel="manifest" href="/add.webmanifest" />
+		<Font cssVariable="--font-inter" preload={[{ subset: 'latin' }]} />
 	</head>
 	<body>
 		<header class="place"><div><h1>add a visit</h1></div></header>
@@ -320,14 +322,31 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 	}
 
 	#thumbs button::after {
-		content: '×';
+		content: '';
 		position: absolute;
 		top: 4px;
 		right: 4px;
 		width: 24px;
-		background: var(--ink);
+		height: 24px;
+		background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E") no-repeat center / 16px;
 		border-radius: var(--radius);
-		color: var(--paper);
-		line-height: 24px;
+	}
+
+	/* Only with a mouse. On touch screens a hover would stick after the tap. */
+	@media (hover: hover) and (pointer: fine) {
+		button:not([class^='mapboxgl'], .primary, #forget, :disabled):hover,
+		.button:not(.primary):hover,
+		#options label:not(:has(:checked)):hover,
+		#chips :not(:checked) + span:hover {
+			background-color: var(--hover);
+		}
+
+		button.primary[class]:not(:disabled):hover {
+			background-color: #f5e400;
+		}
+
+		button#forget:hover {
+			color: var(--ink);
+		}
 	}
 </style>
