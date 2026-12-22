@@ -7,7 +7,7 @@ import Icon from '../components/Icon.astro';
 import PlaceList from '../components/PlaceList.astro';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
-import { AUTHOR, INTRO, SITE_NAME, TAGLINE } from '../lib/site';
+import { getSite } from '../lib/site';
 import { structuredData } from '../lib/structured-data';
 
 interface Props {
@@ -20,10 +20,11 @@ interface Props {
 	selected?: string;
 }
 
+const site = await getSite();
 const {
 	title,
-	description = `${TAGLINE} ${INTRO}`,
-	cover,
+	description = site.description,
+	cover = site.image,
 	noindex,
 	selected,
 } = Astro.props;
@@ -41,7 +42,7 @@ const places = await getPlaces();
 // Inlined so the map draws without an extra request. `<` is escaped so a title can't close the script tag.
 const toJSON = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 const mapData = toJSON(toGeoJSON(places));
-const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.slug === selected)));
+const seoData = toJSON(structuredData(Astro.site!, site, places.find((place) => place.slug === selected)));
 ---
 
 <!doctype html>
@@ -52,13 +53,13 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title ? `${title} – ${SITE_NAME}` : SITE_NAME}</title>
+		<title>{title ? `${title} – ${site.name}` : site.name}</title>
 		<meta name="description" content={description} />
-		<meta name="author" content={AUTHOR.name} />
+		<meta name="author" content={site.author} />
 		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content={SITE_NAME} />
-		<meta property="og:title" content={title ?? SITE_NAME} />
+		<meta property="og:site_name" content={site.name} />
+		<meta property="og:title" content={title ?? site.name} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={url} />
 		<meta property="og:image" content={new URL(preview, Astro.site)} />
@@ -101,9 +102,9 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 		{/* A popover closes by itself on Escape or a tap elsewhere, and works without JS. */}
 		<aside id="info" popover aria-label="about this site">
 			<div>
-				<p>{TAGLINE}</p>
-				<p>{INTRO}</p>
-				<p>by <a href={AUTHOR.url} rel="author" target="_blank">{AUTHOR.name}</a>.</p>
+				<p>{site.tagline}</p>
+				<p>{site.intro}</p>
+				<p>by <a href={site.author_url} rel="author" target="_blank">{site.author}</a>.</p>
 			</div>
 			<button type="button" popovertarget="info" popovertargetaction="hide" aria-label="close"><Icon name="close" /></button>
 		</aside>

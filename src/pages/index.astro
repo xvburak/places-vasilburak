@@ -1,12 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getPlaces } from '../lib/places';
+import { getSite } from '../lib/site';
 
-// Sharing the homepage shows a photo from the newest visit that has any.
+// Sharing the homepage shows the image set at /admin, or a photo from the newest visit that has any.
+const { image } = await getSite();
 const [newest] = (await getPlaces())
 	.flatMap((place) => place.visits)
 	.filter((visit) => visit.data.photos.length > 0)
 	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<Layout cover={newest?.data.photos[0]} />
+<Layout cover={image ?? newest?.data.photos[0]} />

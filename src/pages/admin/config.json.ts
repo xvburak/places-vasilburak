@@ -107,6 +107,39 @@ const config = {
 			fields: [{ name: 'title', label: 'Name' }],
 		},
 	],
+	singletons: [
+		{
+			name: 'site',
+			label: 'Site texts',
+			icon: 'edit_note',
+			file: 'src/content/site/site.yaml',
+			// Next to the file, and saved as ./name.webp, which is how Astro finds it.
+			media_folder: '/src/content/site',
+			public_folder: '.',
+			fields: [
+				{ name: 'name', label: 'Site name', hint: 'Browser tab, search results and link previews.' },
+				{ name: 'tagline', label: 'Tagline', hint: 'First line of the info box.' },
+				{ name: 'intro', label: 'Intro', widget: 'text', hint: 'Second paragraph of the info box.' },
+				{
+					name: 'description',
+					label: 'Meta description',
+					widget: 'text',
+					required: false,
+					hint: 'For search results and link previews. If empty, the tagline and intro are used.',
+				},
+				{
+					name: 'image',
+					label: 'Meta image',
+					widget: 'image',
+					required: false,
+					hint: 'Shown when the homepage, or a place without photos, is shared. Cropped to 1200 × 630. If empty, the homepage shows the newest photo.',
+				},
+				{ name: 'author', label: 'Author', hint: 'Shown in the info box.' },
+				{ name: 'author_full_name', label: 'Author, full name', hint: 'Only for search engines.' },
+				{ name: 'author_url', label: 'Author link', type: 'url' },
+			],
+		},
+	],
 };
 
 export const GET = () => Response.json(config);

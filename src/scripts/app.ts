@@ -1,5 +1,4 @@
 import type { PlaceFeatureCollection } from '../lib/geojson';
-import { SITE_NAME } from '../lib/site';
 import { fold } from '../lib/text';
 import { initLightbox } from './lightbox';
 import { createMap } from './map';
@@ -25,6 +24,8 @@ const data: PlaceFeatureCollection = JSON.parse($('places-data').textContent!);
 const rows = new Map(
 	[...rowList.querySelectorAll<HTMLAnchorElement>('.row')].map((row) => [row.dataset.slug!, row]),
 );
+
+const siteName = document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')!.content;
 
 const map = createMap({
 	data,
@@ -229,7 +230,7 @@ async function show(state: State, camera?: GoOptions['camera']) {
 		detail.innerHTML = page.html;
 		countView(`/${slug}`, page.title);
 	} else {
-		document.title = SITE_NAME;
+		document.title = siteName;
 	}
 
 	if (view === 'card') fillCard(slug!);

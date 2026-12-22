@@ -50,4 +50,22 @@ const visits = defineCollection({
 		}),
 });
 
-export const collections = { categories, places, visits };
+/** Texts about the site itself. One file, read by src/lib/site.ts. */
+const site = defineCollection({
+	loader: glob({ pattern: 'site.yaml', base: './src/content/site' }),
+	schema: ({ image }) =>
+		z.object({
+			name: z.string().min(1),
+			tagline: z.string().min(1),
+			intro: z.string().min(1),
+			/** For search engines and link previews. Without it, the tagline and intro are used. */
+			description: z.string().default(''),
+			/** For link previews. Without it, the homepage shows the newest photo. */
+			image: z.preprocess((value) => value || undefined, image().optional()),
+			author: z.string().min(1),
+			author_full_name: z.string().min(1),
+			author_url: z.url(),
+		}),
+});
+
+export const collections = { categories, places, site, visits };
