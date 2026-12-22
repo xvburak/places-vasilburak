@@ -2,6 +2,5 @@
 place: jedno-v-palaci
 date: 2026-12-22
 photos:
-  - ./01.jpg
+  - img_0308.webp
 ---
-
