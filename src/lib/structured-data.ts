@@ -1,10 +1,10 @@
 import type { Place } from './places';
-import { AUTHOR, INTRO, TAGLINE } from './site';
+import { AUTHOR, INTRO, SITE_NAME, TAGLINE } from './site';
 
 /** Describes a page to search engines, in schema.org's vocabulary. `site` is the homepage's URL. */
 export function structuredData(site: URL, place?: Place) {
 	const author = { '@type': 'Person', name: 'Vasil Burak', url: AUTHOR.url };
-	const website = { '@type': 'WebSite', name: 'places', url: site.href };
+	const website = { '@type': 'WebSite', name: SITE_NAME, url: site.href };
 	if (!place) {
 		return { '@context': 'https://schema.org', ...website, description: `${TAGLINE} ${INTRO}`, author };
 	}

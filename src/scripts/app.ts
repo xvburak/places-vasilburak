@@ -1,5 +1,5 @@
 import type { PlaceFeatureCollection } from '../lib/geojson';
-import { HOME_TITLE } from '../lib/site';
+import { SITE_NAME } from '../lib/site';
 import { fold } from '../lib/text';
 import { initLightbox } from './lightbox';
 import { createMap } from './map';
@@ -215,7 +215,7 @@ async function show(state: State, camera?: GoOptions['camera']) {
 		document.title = page.title;
 		detail.innerHTML = page.html;
 	} else {
-		document.title = HOME_TITLE;
+		document.title = SITE_NAME;
 	}
 
 	if (view === 'card') fillCard(slug!);

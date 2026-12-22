@@ -7,7 +7,7 @@ import Icon from '../components/Icon.astro';
 import PlaceList from '../components/PlaceList.astro';
 import { toGeoJSON } from '../lib/geojson';
 import { getPlaces } from '../lib/places';
-import { AUTHOR, HOME_TITLE, INTRO, TAGLINE } from '../lib/site';
+import { AUTHOR, INTRO, SITE_NAME, TAGLINE } from '../lib/site';
 import { structuredData } from '../lib/structured-data';
 
 interface Props {
@@ -52,13 +52,13 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title ? `${title} – places` : HOME_TITLE}</title>
+		<title>{title ? `${title} – ${SITE_NAME}` : SITE_NAME}</title>
 		<meta name="description" content={description} />
 		<meta name="author" content={AUTHOR.name} />
 		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
 		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content="places" />
-		<meta property="og:title" content={title ?? HOME_TITLE} />
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:title" content={title ?? SITE_NAME} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={url} />
 		<meta property="og:image" content={new URL(preview, Astro.site)} />
@@ -103,7 +103,7 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 			<div>
 				<p>{TAGLINE}</p>
 				<p>{INTRO}</p>
-				<p>by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a>.</p>
+				<p>by <a href={AUTHOR.url} rel="author" target="_blank">{AUTHOR.name}</a>.</p>
 			</div>
 			<button type="button" popovertarget="info" popovertargetaction="hide" aria-label="close"><Icon name="close" /></button>
 		</aside>
