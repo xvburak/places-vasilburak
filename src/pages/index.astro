@@ -1,5 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getPlaces } from '../lib/places';
+
+// Sharing the homepage shows a photo from the newest visit that has any.
+const [newest] = (await getPlaces())
+	.flatMap((place) => place.visits)
+	.filter((visit) => visit.data.photos.length > 0)
+	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<Layout />
+<Layout cover={newest?.data.photos[0]} />
