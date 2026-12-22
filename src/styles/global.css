@@ -39,8 +39,8 @@ a {
 }
 
 :is(a, button):focus-visible {
-	outline: 2px solid var(--ink);
-	outline-offset: -2px;
+	outline: 1px solid var(--grey);
+	outline-offset: -1px;
 }
 
 /* After a tap or click, focus moves along but only the keyboard needs to see where it is. */
@@ -171,7 +171,7 @@ body {
 #controls span:not(:empty) {
 	right: 0;
 	bottom: calc(100% + 8px);
-	padding: 8px 11px;
+	padding: 8px 10px;
 	border-radius: var(--radius);
 	background: var(--paper);
 	box-shadow: var(--shadow);
@@ -292,7 +292,7 @@ body {
 #categories {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 8px;
 	min-width: 0;
 	margin: 0;
 	padding: 0;
@@ -382,13 +382,13 @@ body {
 }
 
 #categories :focus-visible + span {
-	outline: 2px solid var(--ink);
-	outline-offset: -2px;
+	outline: 1px solid var(--grey);
+	outline-offset: -1px;
 }
 
 /* Detail */
 
-/* The card from the map, opened up. */
+/* The card from the map, opened up. The page for adding visits uses it too. */
 .place {
 	flex: none;
 	display: flex;
@@ -514,7 +514,7 @@ body {
 #lightbox img {
 	width: 100%;
 	height: 100%;
-	padding: 48px 16px;
+	padding: 52px 16px;
 	object-fit: contain;
 }
 
@@ -523,8 +523,8 @@ body {
 	display: grid;
 	place-items: center;
 	padding: 0;
-	width: 48px;
-	height: 48px;
+	width: 52px;
+	height: 52px;
 	border: 0;
 	background: none;
 	color: #fff;
@@ -535,13 +535,8 @@ body {
 	outline-color: #fff;
 }
 
-#lightbox .icon {
-	width: 28px;
-	height: 28px;
-}
-
 #lightbox [data-step] {
-	bottom: 0;
+	bottom: env(safe-area-inset-bottom);
 }
 
 #lightbox [data-step='-1'] {
@@ -552,9 +547,11 @@ body {
 	right: 0;
 }
 
+/* As tall as a place's header, so on phones it covers the button there. */
 #lightbox [data-close] {
-	top: 0;
+	top: env(safe-area-inset-top);
 	right: 0;
+	height: 81px;
 }
 
 /* Phones: the map is home, and everything else opens over it. See scripts/app.ts for the views. */
@@ -618,7 +615,6 @@ body {
 
 	#categories {
 		flex-wrap: nowrap;
-		gap: 8px;
 		width: max-content;
 	}
 
@@ -691,7 +687,7 @@ body {
 		flex: none;
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 8px;
 		height: 36px;
 		padding: 0 10px;
 		border-radius: var(--radius);
@@ -774,16 +770,6 @@ body {
 	html:not([data-view='map'], [data-view='card']) :is(#tags, #bar),
 	html:not([data-view='card']) #card {
 		display: none;
-	}
-
-	:is(#bar button, #tags button, #confirm):focus-visible {
-		outline: 2px solid var(--ink);
-		outline-offset: -2px;
-	}
-
-	#card :focus-visible {
-		outline: 1px solid var(--grey);
-		outline-offset: -1px;
 	}
 
 	#controls {

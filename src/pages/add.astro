@@ -23,7 +23,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 		<link rel="manifest" href="/add.webmanifest" />
 	</head>
 	<body>
-		<header>add a visit</header>
+		<header class="place"><div><h1>add a visit</h1></div></header>
 		<main>
 			<form id="sign-in" hidden>
 				<label for="token">github token</label>
@@ -94,15 +94,23 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 </html>
 
 <style is:global>
-	header {
-		padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-		background: var(--accent);
+	.place {
+		padding-top: env(safe-area-inset-top);
+	}
+
+	.place > div {
+		max-width: 480px;
+		margin: 0 auto;
+	}
+
+	.place h1 {
+		margin: 0;
 	}
 
 	main {
 		max-width: 480px;
 		margin: 0 auto;
-		padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+		padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
 	}
 
 	fieldset {
@@ -118,12 +126,12 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 	#done {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 20px;
+		gap: 16px;
 	}
 
 	#sign-in,
 	#new-place {
-		gap: 10px;
+		gap: 8px;
 	}
 
 	#fields:disabled {
@@ -211,7 +219,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 
 	#chips span {
 		display: block;
-		padding: 12px 14px;
+		padding: 11px 14px;
 		border-radius: var(--radius);
 		background: var(--stripe);
 		cursor: pointer;
@@ -219,8 +227,8 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 
 	:is(#options label, #chips label, div):has(> :focus-visible:is([type='radio'], [type='file'])),
 	:is(button, input, textarea, a):focus-visible {
-		outline: 2px solid var(--ink);
-		outline-offset: 2px;
+		outline: 1px solid var(--grey);
+		outline-offset: -1px;
 		border-radius: var(--radius);
 	}
 
@@ -270,7 +278,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 
 	button#forget {
 		min-height: 44px;
-		margin-top: 20px;
+		margin-top: 16px;
 		padding: 0;
 		background: none;
 		color: var(--grey);
@@ -279,7 +287,7 @@ const placesData = JSON.stringify(toGeoJSON(await getPlaces())).replace(/</g, '\
 	}
 
 	#status:not(:empty) {
-		margin-top: 12px;
+		margin-top: 16px;
 		color: inherit;
 	}
 
