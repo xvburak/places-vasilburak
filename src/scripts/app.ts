@@ -77,6 +77,54 @@ function clearCategories() {
 	for (const box of categoryBoxes) box.checked = false;
 }
 
+// --- Desktop shows two rows of categories and folds the rest. Phones have one long row instead. ---
+
+const moreCategories = $<HTMLButtonElement>('more-categories');
+let isUnfolded = false;
+
+function foldCategories() {
+	const box = $('categories');
+	const labels = categoryBoxes.map((input) => input.parentElement!);
+	for (const label of labels) label.hidden = false;
+	moreCategories.hidden = true;
+	const rowHeight = allBox!.parentElement!.offsetHeight;
+	// Nothing to measure while a place is open.
+	if (isMobile() || rowHeight === 0) return;
+	box.dataset.measured = '';
+
+	const isTooTall = () => box.offsetHeight > rowHeight * 2.5;
+	if (!isTooTall()) return;
+	moreCategories.hidden = false;
+	moreCategories.ariaExpanded = String(isUnfolded);
+	if (isUnfolded) {
+		moreCategories.textContent = 'less';
+		moreCategories.ariaLabel = 'show fewer categories';
+		return;
+	}
+	// The least used go first. Chosen ones always stay.
+	let folded = 0;
+	for (const label of labels.toReversed()) {
+		if (label.querySelector('input')!.checked) continue;
+		label.hidden = true;
+		moreCategories.textContent = `+${++folded}`;
+		if (!isTooTall()) break;
+	}
+	moreCategories.ariaLabel = `show ${folded} more categories`;
+}
+
+moreCategories.addEventListener('click', () => {
+	isUnfolded = !isUnfolded;
+	foldCategories();
+});
+// Also runs when the list appears after a place. Folding only changes the height, so it can't loop.
+let filterWidth = 0;
+new ResizeObserver(() => {
+	if (filter.offsetWidth === filterWidth) return;
+	filterWidth = filter.offsetWidth;
+	foldCategories();
+}).observe(filter);
+void document.fonts.ready.then(foldCategories);
+
 function applyFilter() {
 	const words = fold(search.value).split(/\s+/).filter(Boolean);
 	const picked = getCategories();
@@ -106,6 +154,7 @@ function applyFilter() {
 	clearFilterButton.querySelector('span')!.textContent = label;
 	clearFilterButton.ariaLabel = `clear filter: ${[...picked, search.value.trim()].filter(Boolean).join(', ')}`;
 	tags.hidden = !label;
+	foldCategories();
 }
 
 function clearFilter() {

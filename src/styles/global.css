@@ -312,14 +312,20 @@ body {
 	clip-path: inset(50%);
 }
 
-#categories span {
+#categories span,
+#more-categories {
 	display: block;
 	padding: 5px 9px;
+	border: 0;
 	border-radius: var(--radius);
 	background: var(--stripe);
-	font-size: 14px;
-	line-height: 1.2;
+	color: inherit;
+	font: 14px/1.2 var(--font);
 	cursor: pointer;
+}
+
+#more-categories {
+	color: var(--grey);
 }
 
 #categories :checked + span {
@@ -555,7 +561,7 @@ body {
 /* Only with a mouse. On touch screens a hover would stick after the tap. */
 
 @media (hover: hover) and (pointer: fine) {
-	:is(#controls button, #info button, #categories span, .close, #lightbox button, #no-results button) {
+	:is(#controls button, #info button, #categories span, #more-categories, .close, #lightbox button, #no-results button) {
 		transition:
 			background-color 0.15s,
 			color 0.15s;
@@ -564,6 +570,7 @@ body {
 	#controls button:not(:disabled):hover,
 	#info button:hover,
 	#categories :not(:checked) + span:hover,
+	#more-categories:hover,
 	.close:hover {
 		background-color: var(--hover);
 	}
@@ -582,6 +589,12 @@ body {
 @media (min-width: 701px) {
 	.mobile-only {
 		display: none !important;
+	}
+
+	/* Two rows from the first paint, until scripts/app.ts has worked out which categories fit. */
+	[data-view] #categories:not([data-measured]) {
+		max-height: 62px;
+		overflow: hidden;
 	}
 }
 

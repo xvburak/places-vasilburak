@@ -9,9 +9,15 @@ interface Props {
 
 const { places, hidden } = Astro.props;
 
-const used = new Set(places.flatMap((place) => place.categories.map((category) => category.slug)));
+const uses = new Map<string, number>();
+for (const { slug } of places.flatMap((place) => place.categories)) uses.set(slug, (uses.get(slug) ?? 0) + 1);
+// The most used first, by name if they are equal, with `other` at the end. Desktop folds what doesn't fit in two rows.
 const categories = (await getCategories())
-	.filter((category) => used.has(category.slug))
+	.filter((category) => uses.has(category.slug))
+	.sort(
+		(a, b) =>
+			Number(a.slug === 'other') - Number(b.slug === 'other') || uses.get(b.slug)! - uses.get(a.slug)!,
+	)
 	.map((category) => category.title);
 ---
 
@@ -35,6 +41,7 @@ const categories = (await getCategories())
 					</label>
 				))
 			}
+			<button type="button" id="more-categories" class="desktop-only" aria-expanded="false" hidden></button>
 		</fieldset>
 	</div>
 	{/* Safari drops the list role when the bullets are hidden. */}
