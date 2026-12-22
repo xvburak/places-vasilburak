@@ -8,9 +8,9 @@ const PIN_RADIUS = 8;
 const NEARBY = 30_000;
 /** How far from a pin a finger may land and still hit it. */
 const TOUCH_SLOP = 14;
-/** Space the place card or the buttons take up at the bottom on phones. */
-const MOBILE_BOTTOM = 104;
-/** Space the filter tags take up at the top on phones. */
+/** Space the buttons and the place card above them take up at the bottom on phones. */
+const MOBILE_BOTTOM = 136;
+/** Space the filter tags and the Mapbox logo take up at the top on phones. */
 const MOBILE_TOP = 56;
 
 const EMPTY: PlaceFeatureCollection = { type: 'FeatureCollection', features: [] };

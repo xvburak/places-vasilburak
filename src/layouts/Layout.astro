@@ -74,35 +74,39 @@ const seoData = toJSON(structuredData(Astro.site!, places.find((place) => place.
 	<body>
 		<div id="map" data-selected={selected}></div>
 		<p id="map-error" role="alert" hidden>the map can't load right now. the list still works.</p>
-		<div id="locate">
+		<div id="controls">
 			<span role="status"></span>
-			<button type="button" aria-label="go to my location" title="my location"><Icon name="locate" /></button>
+			<button type="button" id="locate" aria-label="go to my location" title="my location"><Icon name="locate" /></button>
+			<button type="button" popovertarget="info" aria-label="about this site" title="about"><Icon name="info" /></button>
 		</div>
-		<div id="scrim" class="mobile-only"></div>
 		<main id="panel">
-			<header>
-				<details>
-					<summary>{TAGLINE}<Icon name="plus" /></summary>
-					<p>{INTRO}</p>
-					<p>by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a>.</p>
-				</details>
-			</header>
 			<PlaceList places={places} hidden={selected !== undefined} />
 			<article id="detail" class="view" hidden={selected === undefined}><slot /></article>
 		</main>
-		<div id="tags" class="mobile-only">
-			<button type="button" id="open-filter"><Icon name="filter" />filter</button>
-			<span id="count" aria-live="polite"></span>
-			<button type="button" id="clear-filter" hidden><span></span><Icon name="close" /></button>
+		<div id="tags" class="mobile-only" hidden>
+			<span id="count"></span>
+			<button type="button" id="clear-filter"><span></span><Icon name="close" /></button>
 		</div>
 		<nav id="bar" class="mobile-only" aria-label="places">
-			<button type="button" id="open-list"><Icon name="search" />list & search</button>
+			<button type="button" id="open-list" aria-label="list and search"><Icon name="list" /></button>
 		</nav>
-		<a id="card" class="mobile-only" href="/">
-			<span class="title"></span>
-			<span class="meta"></span>
-			<Icon name="right" />
-		</a>
+		<div id="card" class="mobile-only">
+			<a href="/">
+				<span class="title"></span>
+				<span class="meta"></span>
+				<Icon name="more" />
+			</a>
+			<button type="button" aria-label="close"><Icon name="close" /></button>
+		</div>
+		{/* A popover closes by itself on Escape or a tap elsewhere, and works without JS. */}
+		<aside id="info" popover aria-label="about this site">
+			<div>
+				<p>{TAGLINE}</p>
+				<p>{INTRO}</p>
+				<p>by <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a>.</p>
+			</div>
+			<button type="button" popovertarget="info" popovertargetaction="hide" aria-label="close"><Icon name="close" /></button>
+		</aside>
 		<dialog id="lightbox" aria-label="photo">
 			<img alt="" />
 			<button type="button" data-step="-1" aria-label="previous photo"><Icon name="left" /></button>

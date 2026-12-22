@@ -1,4 +1,4 @@
-// Texts about the site itself, for the yellow bar, search engines and link previews.
+// Texts about the site itself, for the info box, search engines and link previews.
 
 export const TAGLINE = "places i'd go back to.";
 export const INTRO =

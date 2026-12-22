@@ -27,13 +27,15 @@ const visits = await Promise.all(
 ---
 
 {/* Styles live in global.css: this markup is also injected into other pages by scripts/app.ts. */}
-<a class="back" href="/"><Icon name="left" /><span class="desktop-only">all places</span><span class="mobile-only">map</span></a>
-<div class="scroll">
-	<div class="intro">
+<header class="place">
+	<div>
 		<h1 tabindex="-1">{title}</h1>
-		<p class="meta">{lat.toFixed(4)}, {lng.toFixed(4)} &nbsp;•&nbsp; {category}</p>
-		{note && <p>{note}</p>}
+		<p class="meta">{category} • {lat.toFixed(4)}, {lng.toFixed(4)}</p>
 	</div>
+	<a class="close" href="/" aria-label="close"><Icon name="close" /></a>
+</header>
+<div class="scroll">
+	{note && <p class="about">{note}</p>}
 	{visits.length === 0 && <p class="no-visits">nothing written down yet.</p>}
 	<ol class="visits" role="list">
 		{

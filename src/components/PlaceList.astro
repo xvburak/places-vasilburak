@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro';
 import { getCategories } from '../lib/categories';
 import type { Place } from '../lib/places';
 
@@ -19,7 +18,6 @@ const categories = (await getCategories())
 <section id="list" class="view" aria-label="all places" hidden={hidden} tabindex="-1">
 	<h1 class="sr-only">places</h1>
 	<input id="search" type="search" placeholder="search…" aria-label="search places" autocomplete="off" enterkeyhint="search" />
-	{/* Part of the list; on phones also a sheet over the map. */}
 	<div id="filter">
 		<fieldset id="categories">
 			<legend>filter by category</legend>
@@ -27,7 +25,7 @@ const categories = (await getCategories())
 				['', ...categories].map((category) => (
 					<label>
 						<input
-							type="radio"
+							type="checkbox"
 							name="category"
 							value={category}
 							checked={category === ''}
@@ -38,10 +36,6 @@ const categories = (await getCategories())
 				))
 			}
 		</fieldset>
-		<div class="actions mobile-only">
-			<button type="button" id="confirm-filter">confirm<Icon name="right" /></button>
-			<button type="button" id="cancel-filter">cancel</button>
-		</div>
 	</div>
 	{/* Safari drops the list role when the bullets are hidden. */}
 	<ul class="scroll" id="rows" role="list">

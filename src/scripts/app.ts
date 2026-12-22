@@ -12,12 +12,13 @@ const rowList = $('rows');
 const detail = $('detail');
 const search = $<HTMLInputElement>('search');
 const noResults = $('no-results');
-const card = $<HTMLAnchorElement>('card');
+const card = $('card');
+const info = $('info');
+const cardLink = card.querySelector('a')!;
 const filter = $('filter');
 const openList = $('open-list');
-const openFilter = $('open-filter');
-const clearFilterTag = $('clear-filter');
-const countTag = $('count');
+const tags = $('tags');
+const clearFilterButton = $('clear-filter');
 const confirm = $('confirm');
 
 const data: PlaceFeatureCollection = JSON.parse($('places-data').textContent!);
@@ -67,22 +68,23 @@ const places = new Map(
 );
 let matchCount = places.size;
 
-const radios = [...filter.querySelectorAll<HTMLInputElement>('input')];
-/** The chosen category, or an empty string for all. */
-const getCategory = () => radios.find((radio) => radio.checked)!.value;
-function setCategory(category: string) {
-	for (const radio of radios) radio.checked = radio.value === category;
-	applyFilter();
+// The first one, without a value, stands for all categories.
+const [allBox, ...categoryBoxes] = filter.querySelectorAll<HTMLInputElement>('input');
+/** The chosen categories. None means all of them. */
+const getCategories = () => categoryBoxes.filter((box) => box.checked).map((box) => box.value);
+function clearCategories() {
+	for (const box of categoryBoxes) box.checked = false;
 }
 
 function applyFilter() {
 	const words = fold(search.value).split(/\s+/).filter(Boolean);
-	const picked = getCategory();
+	const picked = getCategories();
+	allBox!.checked = picked.length === 0;
 	const matches = new Set<string>();
 	for (const [slug, row] of rows) {
 		const { category, text } = places.get(slug)!;
 		const isMatch =
-			(!picked || picked === category) && words.every((word) => text.includes(word));
+			(picked.length === 0 || picked.includes(category)) && words.every((word) => text.includes(word));
 		row.parentElement!.hidden = !isMatch;
 		if (isMatch) matches.add(slug);
 	}
@@ -91,35 +93,43 @@ function applyFilter() {
 	noResults.hidden = matchCount > 0;
 	map.filter(matches);
 
-	search.placeholder = picked ? `search in ${picked}…` : 'search…';
+	const pickedLabel = picked.length > 1 ? 'multiple' : (picked[0] ?? '');
+	search.placeholder =
+		picked.length > 1 ? `search in ${picked.length} categories…` : picked[0] ? `search in ${picked[0]}…` : 'search…';
 	confirm.textContent = matchCount > 0 ? `show ${matchCount} on map` : 'clear filter';
-	countTag.textContent = matchCount === 1 ? '1 place' : `${matchCount} places`;
-	$('result-count').textContent = countTag.textContent;
-	const label = [picked, search.value.trim()].filter(Boolean).join(', ');
-	clearFilterTag.querySelector('span')!.textContent = label;
-	clearFilterTag.ariaLabel = `clear filter: ${label}`;
-	clearFilterTag.hidden = !label;
+	const count = matchCount === 1 ? '1 place' : `${matchCount} places`;
+	$('result-count').textContent = count;
+	// On phones tags in the corner say what the map is showing.
+	const label = [pickedLabel, search.value.trim()].filter(Boolean).join(', ');
+	$('count').textContent = count;
+	clearFilterButton.querySelector('span')!.textContent = label;
+	clearFilterButton.ariaLabel = `clear filter: ${[...picked, search.value.trim()].filter(Boolean).join(', ')}`;
+	tags.hidden = !label;
 }
 
 function clearFilter() {
 	search.value = '';
-	setCategory('');
+	clearCategories();
+	applyFilter();
 }
 
 search.addEventListener('input', applyFilter);
-filter.addEventListener('change', applyFilter);
+filter.addEventListener('change', (e) => {
+	if (e.target === allBox) clearCategories();
+	applyFilter();
+});
 // Browsers may restore the search text on reload.
 applyFilter();
 
 // --- Views ---
 //
 // Desktop shows the list or a place next to the map. Phones show one thing at a time:
-// the map, a card for the tapped pin, the category filter, the list, or a place. Each is a history entry, so
-// going back always undoes one step. Only a place has its own URL.
+// the map, a card for the tapped pin, the list, or a place. Each is a history entry, so going back
+// always undoes one step. Only a place has its own URL.
 //
 // `view` is also set as <html data-view>, which global.css uses to lay out phones.
 
-type View = 'map' | 'card' | 'filter' | 'list' | 'detail';
+type View = 'map' | 'card' | 'list' | 'detail';
 
 interface State {
 	view: View;
@@ -139,7 +149,7 @@ function stateFromHistory(): State {
 	const urlSlug = slugFromUrl();
 	if (urlSlug) return { view: 'detail', slug: urlSlug, previous: history.state?.previous };
 	const saved = history.state as State | null;
-	if (saved?.view === 'list' || saved?.view === 'filter') return saved;
+	if (saved?.view === 'list') return saved;
 	if (saved?.view === 'card' && rows.has(saved.slug ?? '')) return saved;
 	return { view: 'map', slug: null };
 }
@@ -151,8 +161,6 @@ interface Page {
 
 const pages = new Map<string, Page>();
 let listScroll = 0;
-/** The category to go back to if the filter is closed without confirming. */
-let categoryBefore: string | null = null;
 
 async function loadPage(slug: string): Promise<Page> {
 	const cached = pages.get(slug);
@@ -185,14 +193,6 @@ async function show(state: State, camera?: GoOptions['camera']) {
 	const { view, slug } = state;
 	if (!list.hidden) listScroll = rowList.scrollTop;
 	highlight(null);
-
-	// Choices in the filter apply straight away as a preview; any way out but confirm undoes them.
-	if (view === 'filter') {
-		categoryBefore = getCategory();
-	} else if (categoryBefore !== null) {
-		setCategory(categoryBefore);
-		categoryBefore = null;
-	}
 
 	// Moving between a place's card and its page doesn't need to move the map.
 	map.select(slug, slug === before.slug ? 'stay' : camera);
@@ -244,9 +244,8 @@ async function show(state: State, camera?: GoOptions['camera']) {
 /** Phones hide what was focused when the view changes, so continue from the matching place in the new one. */
 function moveFocus(view: View, before: View) {
 	const target = {
-		map: before === 'list' ? openList : before === 'filter' ? openFilter : null,
-		card,
-		filter: filter.querySelector<HTMLElement>(':checked'),
+		map: before === 'list' || before === 'card' ? openList : null,
+		card: cardLink,
 		list,
 		detail: null,
 	}[view];
@@ -256,7 +255,7 @@ function moveFocus(view: View, before: View) {
 function fillCard(slug: string) {
 	const { title, category, count } = data.features.find((f) => f.properties.slug === slug)!
 		.properties;
-	card.href = `/${slug}`;
+	cardLink.href = `/${slug}`;
 	card.querySelector('.title')!.textContent = title;
 	card.querySelector('.meta')!.textContent = count > 0 ? `${category} • ${count}×` : category;
 }
@@ -288,7 +287,7 @@ const isPlainClick = (e: MouseEvent) =>
 	e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 $('panel').addEventListener('click', (e) => {
-	const link = (e.target as Element).closest<HTMLAnchorElement>('a.row, a.back');
+	const link = (e.target as Element).closest<HTMLAnchorElement>('a.row, a.close');
 	if (!link || !isPlainClick(e)) return;
 	e.preventDefault();
 
@@ -304,29 +303,24 @@ $('panel').addEventListener('click', (e) => {
 	}
 });
 
-card.addEventListener('click', (e) => {
+card.querySelector('button')!.addEventListener('click', goToMap);
+cardLink.addEventListener('click', (e) => {
 	if (!isPlainClick(e)) return;
 	e.preventDefault();
 	go({ view: 'detail', slug: current.slug });
 });
 
 openList.addEventListener('click', () => go({ view: 'list', slug: null }));
-clearFilterTag.addEventListener('click', clearFilter);
+clearFilterButton.addEventListener('click', () => {
+	clearFilter();
+	// The button is gone now, so keep the keyboard next to it.
+	openList.focus({ preventScroll: true });
+});
 noResults.querySelector('button')!.addEventListener('click', () => {
 	clearFilter();
 	search.focus();
 });
 
-openFilter.addEventListener('click', () => {
-	if (current.view === 'filter') history.back();
-	else go({ view: 'filter', slug: null });
-});
-$('confirm-filter').addEventListener('click', () => {
-	categoryBefore = null;
-	goToMap();
-});
-$('cancel-filter').addEventListener('click', () => history.back());
-$('scrim').addEventListener('click', () => history.back());
 confirm.addEventListener('click', () => {
 	if (matchCount > 0) closeList();
 	else clearFilter();
@@ -336,6 +330,18 @@ search.addEventListener('keydown', (e) => {
 	if (isMobile()) closeList();
 	else if (search.value.trim()) visibleRows()[0]!.click();
 });
+
+// --- Focus outlines: hidden while tapping or clicking, back once the keyboard is used to get around ---
+
+const NAVIGATION_KEYS = ['Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+document.addEventListener('pointerdown', () => (document.documentElement.dataset.pointer = ''), true);
+document.addEventListener(
+	'keydown',
+	(e) => {
+		if (NAVIGATION_KEYS.includes(e.key)) delete document.documentElement.dataset.pointer;
+	},
+	true,
+);
 
 // --- Keyboard: / searches, the arrows walk through the list, Escape goes one step back ---
 
@@ -354,17 +360,18 @@ document.addEventListener('keydown', (e) => {
 		search.focus();
 		search.select();
 	} else if (e.key === 'Escape') {
+		// The browser closes the info box itself.
+		if (info.matches(':popover-open')) return;
 		if (isTyping && search.value) {
 			e.preventDefault();
 			search.value = '';
 			applyFilter();
-		} else if (current.view === 'detail') detail.querySelector<HTMLElement>('.back')!.click();
-		else if (current.view === 'filter') history.back();
+		} else if (current.view === 'detail') detail.querySelector<HTMLElement>('.close')!.click();
 		else if (current.view === 'card') goToMap();
 		else if (current.view === 'list') closeList();
 		else target.blur();
 	} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-		// Elsewhere the arrows already do something, such as moving the map or picking a category.
+		// Elsewhere the arrows already do something, such as moving the map.
 		const isInList = isTyping || rowList.contains(target) || target === list || target === document.body;
 		if (!isInList || list.hidden || (isMobile() && current.view !== 'list')) return;
 		e.preventDefault();
@@ -378,8 +385,8 @@ document.addEventListener('keydown', (e) => {
 
 // --- My location ---
 
-const locateButton = document.querySelector<HTMLButtonElement>('#locate button')!;
-const locateStatus = document.querySelector<HTMLElement>('#locate [role=status]')!;
+const locateButton = $<HTMLButtonElement>('locate');
+const locateStatus = document.querySelector<HTMLElement>('#controls [role=status]')!;
 let statusTimer = 0;
 
 function setLocateStatus(text: string) {
@@ -400,6 +407,9 @@ locateButton.addEventListener('click', async () => {
 	locateButton.disabled = false;
 });
 
-window.addEventListener('popstate', () => void show(stateFromHistory()));
+window.addEventListener('popstate', () => {
+	info.hidePopover();
+	void show(stateFromHistory());
+});
 
 initLightbox(detail, $<HTMLDialogElement>('lightbox'));
