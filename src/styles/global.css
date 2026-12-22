@@ -406,7 +406,7 @@ body {
 }
 
 .place h1 {
-	margin: 0 0 4px;
+	margin: 0;
 	font-size: 24px;
 	font-weight: 400;
 	line-height: 1.15;
@@ -415,7 +415,7 @@ body {
 }
 
 .place .meta {
-	margin: 0;
+	margin: 8px 0 0;
 	color: var(--grey);
 	font-size: 14px;
 }
@@ -758,7 +758,6 @@ body {
 		bottom: calc(var(--gap) + 52px + 8px + env(safe-area-inset-bottom));
 		left: var(--gap);
 		display: flex;
-		height: 60px;
 		border-radius: var(--radius);
 		background: var(--paper);
 		box-shadow: var(--shadow);
@@ -780,14 +779,16 @@ body {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: center;
-		align-content: center;
-		gap: 0 16px;
-		padding: 0 16px;
+		gap: 8px 16px;
+		padding: 16px;
 		text-decoration: none;
 	}
 
+	/* Between the list's 16px and the 24px on the place's page. */
 	#card .title {
 		overflow: hidden;
+		font-size: 20px;
+		line-height: 1.15;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

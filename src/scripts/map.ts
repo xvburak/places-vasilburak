@@ -9,7 +9,7 @@ const NEARBY = 30_000;
 /** How far from a pin a finger may land and still hit it. */
 const TOUCH_SLOP = 14;
 /** Space the buttons and the place card above them take up at the bottom on phones. */
-const MOBILE_BOTTOM = 136;
+const MOBILE_BOTTOM = 157;
 /** Space the filter tags and the Mapbox logo take up at the top on phones. */
 const MOBILE_TOP = 56;
 

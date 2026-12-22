@@ -30,7 +30,8 @@ const visits = await Promise.all(
 <header class="place">
 	<div>
 		<h1 tabindex="-1">{title}</h1>
-		<p class="meta">{categories} • {lat.toFixed(4)}, {lng.toFixed(4)}</p>
+		<p class="meta">{categories}</p>
+		<p class="meta">{lat.toFixed(3)}, {lng.toFixed(3)}</p>
 	</div>
 	<a class="close" href="/" aria-label="close"><Icon name="close" /></a>
 </header>

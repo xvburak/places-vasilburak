@@ -317,11 +317,10 @@ function moveFocus(view: View, before: View) {
 }
 
 function fillCard(slug: string) {
-	const { title, category, count } = data.features.find((f) => f.properties.slug === slug)!
-		.properties;
+	const { title, category } = data.features.find((f) => f.properties.slug === slug)!.properties;
 	cardLink.href = `/${slug}`;
 	card.querySelector('.title')!.textContent = title;
-	card.querySelector('.meta')!.textContent = count > 0 ? `${category} • ${count}×` : category;
+	card.querySelector('.meta')!.textContent = category;
 }
 
 /** Goes to the map: back if that's where we came from, so history doesn't pile up. */
